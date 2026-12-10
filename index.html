@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高科大課程與活動衝堂檢查系統</title>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --subtle: #efeee9;
+      --inset: #faf9f6;
+      --ink: #182230;
+      --ink-2: #4b5563;
+      --muted: #7c8590;
+      --line: #e4e2da;
+      --line-strong: #cbc7bc;
+      --navy: #163a5f;
+      --navy-hover: #0f2944;
+      --ok: #15803d;
+      --ok-bg: #eefbf3;
+      --ok-line: #bbf7d0;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-line: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-line: #fde68a;
+      --shadow: 0 1px 3px rgba(24, 34, 48, 0.05), 0 6px 16px -6px rgba(24, 34, 48, 0.07);
+      --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部導覽列 */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .brand-badge {
+      background: var(--navy);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--subtle);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--ink-2);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: none;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.65);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .credit-chip {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--inset);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      border-radius: 6px;
+      color: var(--navy);
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.84rem;
+      border-radius: 6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    select, input {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      padding: 6px 9px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      font-weight: 600;
+      background: var(--navy);
+      color: #fff;
+    }
+
+    button:hover {
+      background: var(--navy-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(22, 58, 95, 0.18);
+    }
+
+    button:active { transform: translateY(0); }
+
+    button.btn-light {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    button.btn-light:hover {
+      background: var(--subtle);
+      box-shadow: none;
+    }
+
+    button.btn-warn { background: #b45309; }
+    button.btn-warn:hover { background: #92400e; }
+
+    button.btn-err { background: var(--err); }
+    button.btn-err:hover { background: #991b1b; }
+
+    button.btn-sm {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+    }
+
+    .main-wrap {
+      max-width: 1200px;
+      margin: 18px auto 44px;
+      padding: 0 20px;
+    }
+
+    .toast-bar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      min-height: 42px;
+    }
+
+    .toast-bar.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+    .toast-bar.err { background: var(--err-bg); border-color: var(--err-line); color: var(--err); }
+    .toast-bar.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+
+    .view-section {
+      display: none;
+      animation: viewFadeIn 0.2s ease;
+    }
+
+    .view-section.active { display: block; }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--subtle);
+      color: var(--navy);
+    }
+
+    /* 新增活動收合面板 */
+    .create-drawer {
+      display: none;
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .create-drawer.open { display: block; }
+
+    .table-box {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      background: var(--inset);
+      color: var(--ink-2);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fbfaf7; }
+
+    .code-id {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      background: var(--subtle);
+      color: var(--ink-2);
+    }
+
+    .pill.ge { background: #e0f2fe; color: #0369a1; }
+    .pill.act { background: #fef3c7; color: #92400e; }
+
+    .seat-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .seat-tag.full {
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .stars {
+      color: #d97706;
+      letter-spacing: 1px;
+      font-size: 0.84rem;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+
+    .timetable-wrap { perspective: 1000px; }
+
+    .timetable {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px;
+      background: var(--subtle);
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .timetable th {
+      background: var(--surface);
+      text-align: center;
+      padding: 6px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    .timetable td.p-col {
+      background: var(--surface);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      width: 54px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    .slot {
+      background: var(--surface);
+      height: 46px;
+      border-radius: 5px;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+      transform-style: preserve-3d;
+    }
+
+    .slot:hover {
+      border-color: var(--navy);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+    }
+
+    .slot.active-course {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(22, 58, 95, 0.25);
+      animation: popFlip 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.15);
+    }
+
+    .slot.active-course.is-activity {
+      background: #2b5b44;
+    }
+
+    .slot.active-course strong {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      display: block;
+    }
+
+    .slot.active-course span {
+      font-size: 0.71rem;
+      display: block;
+      max-width: 84px;
+      margin: 0 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot.locked-slot {
+      background: repeating-linear-gradient(-45deg, #fef3c7, #fef3c7 6px, #fde68a 6px, #fde68a 12px);
+      color: #92400e;
+      border-color: #f59e0b;
+      transform: rotateY(360deg);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .slot.empty-slot {
+      color: #cbd5e1;
+      font-size: 0.74rem;
+    }
+
+    @keyframes popFlip {
+      0% { opacity: 0; transform: perspective(500px) rotateX(-25deg) scale(0.92); }
+      100% { opacity: 1; transform: perspective(500px) rotateX(0deg) scale(1); }
+    }
+
+    .ll-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    .ll-item {
+      background: var(--surface);
+      border: 1px solid var(--navy);
+      color: var(--navy);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .rec-card {
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-box {
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .kpi-box strong {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .lit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .lit-grid { grid-template-columns: 1fr; }
+    }
+
+    .lit-item {
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .lit-item h4 {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+
+    .lit-item small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .lit-item p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-2);
+    }
+
+    [hidden] { display: none !important; }
+
+    :root {
+      --bg: #f4f5f0;
+      --inset: #f5f7f3;
+      --ink: #142b2b;
+      --ink-2: #415553;
+      --muted: #566965;
+      --line: #dbe4db;
+      --line-strong: #b5c7be;
+      --navy: #174b42;
+      --navy-hover: #113830;
+      --mint: #dcece3;
+      --shadow: 0 2px 5px rgba(24, 53, 41, .04), 0 12px 30px -24px rgba(24, 53, 41, .36);
+    }
+    body { background: var(--bg); }
+    .nav-inner, .main-wrap { max-width: 1280px; }
+    .navbar { z-index: 10; }
+    .nav-inner { min-height: 68px; }
+    .nav-tab { white-space: nowrap; min-height: 36px; }
+    .nav-tabs { max-width: 100%; overflow-x: auto; }
+    .credit-chip { text-decoration: none; white-space: nowrap; }
+    .main-wrap { margin-top: 22px; }
+    .view-section { animation: viewFadeIn .18s ease-out; }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: clamp(20px, 3vw, 36px);
+      margin-bottom: 18px;
+      border: 1px solid #cdddce;
+      border-radius: 20px;
+      background: linear-gradient(110deg, #f9fbf5, #e6f1e9);
+    }
+    .page-head h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.55rem); letter-spacing: -.035em; line-height: 1.2; }
+    .page-head p { margin: 8px 0 0; color: var(--ink-2); font-size: .92rem; }
+    .credit-overview { width: min(100%, 215px); flex-shrink: 0; padding: 12px 15px; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+    .credit-overview > span { color: var(--ink-2); font-size: .78rem; }
+    .credit-overview strong { float: right; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .credit-track, .bench-track, .seat-meter { display: block; overflow: hidden; background: #e2eae4; border-radius: 999px; }
+    .credit-track { height: 8px; margin-top: 8px; }
+    .credit-track span, .bench-track span, .seat-meter span { display: block; height: 100%; border-radius: inherit; background: #28745e; }
+    .credit-track span { transform: scaleX(0); transform-origin: left; transition: transform 220ms ease-out; }
+    .card { border-radius: 15px; padding: clamp(12px, 2vw, 20px); min-width: 0; }
+    .toolbar > .toolbar-group > strong { font-size: 1rem; }
+    button, input, select, summary { min-height: 36px; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 2px solid #28745e;
+      outline-offset: 2px;
+    }
+    button.btn-quiet { color: var(--err); background: #fff; border-color: var(--line-strong); }
+    button.btn-quiet:hover { background: var(--err-bg); }
+    button:disabled, button:disabled:hover { opacity: .6; cursor: default; transform: none; box-shadow: none; }
+    button[aria-pressed="true"] { background: var(--mint); color: var(--navy); }
+    .catalog-tools { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .settings summary { padding: 7px 9px; border-radius: 7px; color: var(--navy); cursor: pointer; font-weight: 700; font-size: .84rem; }
+    .settings summary:hover { background: var(--inset); }
+    .settings-controls { padding: 8px 0 4px; }
+    .settings[open], .quick-tools[open] { flex: 1 1 100%; }
+    .filters { align-items: flex-start; padding-top: 2px; }
+    .filter-fields { flex: 1 1 auto; }
+    .search-input { width: min(100%, 255px); padding: 9px 12px; }
+    .result-line { display: flex; align-items: center; min-height: 30px; margin: 4px 0; color: var(--ink-2); font-size: .86rem; font-weight: 650; }
+    .context-feedback { margin: 8px 0 12px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
+    .context-feedback.ok { background: var(--ok-bg); color: #125a2b; border-color: var(--ok-line); }
+    .context-feedback.warn { background: var(--warn-bg); color: #864109; border-color: var(--warn-line); }
+    .context-feedback.err { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
+    .feedback-cell td { padding-top: 0; }
+    .feedback-cell .context-feedback { margin-bottom: 4px; }
+    .context-feedback button { margin-left: 8px; }
+    .catalog-table th { padding-top: 13px; padding-bottom: 13px; }
+    .catalog-table td { padding-top: 12px; padding-bottom: 12px; }
+    .course-name { font-size: .96rem; }
+    .course-state { display: inline-block; color: var(--navy); font-size: .75rem; font-weight: 700; margin-right: 5px; }
+    .seat-meter { width: 62px; height: 4px; margin: 5px 0 0; }
+    .seat-meter.full span { background: #b91c1c; }
+    .sim-actions { display: inline-flex; margin: 4px 0 0; gap: 4px; }
+    .sim-actions button { min-width: 36px; }
+    .schedule-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px 14px; margin: 0 0 8px; }
+    .schedule-legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink-2); font-size: .8rem; }
+    .schedule-legend span::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 3px; background: #174b42; margin-right: 4px; }
+    .schedule-legend span:nth-child(2)::before { background: #315984; }
+    .schedule-legend span:nth-child(3)::before { background: #e7b04b; }
+    .mobile-day { display: none; }
+    .timetable-wrap { overflow-x: auto; perspective: none; scroll-margin-top: 165px; }
+    .timetable { table-layout: fixed; }
+    .timetable th:first-child { width: 50px; }
+    .slot, .slot:hover, .slot.locked-slot { padding: 0; transform: none; cursor: default; box-shadow: none; }
+    .slot.active-course { animation: none; }
+    .slot.active-course.is-activity { background: #315984; }
+    .slot.conflict-slot { outline: 2px solid #d35b49; outline-offset: -2px; }
+    .slot.changed-slot { animation: slotIn 250ms ease-out; }
+    @keyframes slotIn { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    .slot button, .slot button:hover { display: block; width: 100%; min-height: 46px; padding: 4px; background: transparent; color: inherit; transform: none; box-shadow: none; }
+    .slot button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
+    .slot.empty-slot { color: #596e63; }
+    .slot.active-course span { max-width: 100%; }
+    .data-details { margin-top: 8px; }
+    .data-details p { margin: 2px 9px 8px; color: var(--ink-2); font-size: .84rem; }
+    .rec-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .rec-card { background: #fff; border-radius: 12px; }
+    .rec-card > div { min-width: 0; overflow-wrap: anywhere; }
+    .bench-result { background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .bench-result h3 { margin: 0 0 4px; }
+    .bench-result p { margin: 0 0 12px; color: var(--ink-2); font-size: .88rem; }
+    .bench-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; }
+    .bench-row strong { font-variant-numeric: tabular-nums; }
+    .bench-track { grid-column: 1 / -1; height: 10px; }
+    .bench-track span { transform-origin: left; animation: barIn 280ms ease-out; }
+    .bench-row.degraded .bench-track span { background: #aa531d; }
+    @keyframes barIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .bench-extra { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink-2); font-size: .86rem; }
+    dialog { width: min(calc(100% - 24px), 430px); padding: 22px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); box-shadow: 0 16px 55px #172e2a40; }
+    dialog::backdrop { background: #142b2b70; }
+    dialog h2 { margin: 0; }
+    .close-dialog { position: absolute; right: 12px; top: 12px; }
+    @media (max-width: 700px) {
+      .nav-inner, .main-wrap { padding-inline: 12px; }
+      .nav-inner { gap: 6px; padding-block: 6px; }
+      .nav-tabs { order: 3; width: 100%; }
+      .nav-tab { flex: 1; padding-inline: 8px; }
+      .main-wrap { margin-top: 12px; }
+      .page-head { flex-wrap: wrap; }
+      .credit-overview { width: 100%; }
+      .search-input { width: 100%; flex: 1 1 100%; }
+      .catalog-table { border: 0; overflow: visible; }
+      .catalog-table table, .catalog-table tbody { display: block; }
+      .catalog-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .catalog-table .course-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 8px; padding: 9px 11px; gap: 4px 8px; }
+      .catalog-table td { display: block; border: 0; padding: 2px 0; overflow-wrap: anywhere; }
+      .catalog-table .course-row td:nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+      .catalog-table .course-row td:nth-child(3), .catalog-table .course-row td:nth-child(4) { grid-column: 1 / -1; }
+      .catalog-table .course-row td:last-child { grid-column: 1 / -1; }
+      .catalog-table .course-row td:last-child button { min-height: 44px; }
+      .mobile-day { display: inline-flex; align-items: center; gap: 6px; font-size: .83rem; }
+      .timetable [data-weekday] { display: none; }
+      .timetable-wrap[data-day="1"] [data-weekday="1"],
+      .timetable-wrap[data-day="2"] [data-weekday="2"],
+      .timetable-wrap[data-day="3"] [data-weekday="3"],
+      .timetable-wrap[data-day="4"] [data-weekday="4"],
+      .timetable-wrap[data-day="5"] [data-weekday="5"] { display: table-cell; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .view-section, .slot.changed-slot, .bench-track span { animation: none; }
+      .credit-track span, .slot, button, input, select { transition: none; }
+      button:hover { transform: none; }
+    }
+    /* Campus editorial theme */
+    :root {
+      --bg: #f7f2e6;
+      --surface: #fffcf4;
+      --inset: #f3eddd;
+      --subtle: #ede6d7;
+      --ink: #182748;
+      --ink-2: #40516d;
+      --muted: #59637a;
+      --navy: #183976;
+      --navy-hover: #102b5d;
+      --mint: #e0e8f6;
+      --line: #dcd4c2;
+      --line-strong: #b8b09e;
+      --coral: #a54624;
+      --display: "Noto Serif TC", "Songti TC", "PMingLiU", "Microsoft JhengHei", serif;
+      --shadow: 0 9px 30px -25px #19274f68;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 0 0, #fffaf0 0, transparent 48%), var(--bg);
+      min-height: 100vh;
+    }
+
+    .navbar { background: #fbf7eb; border-bottom: 1px solid var(--line-strong); }
+    .nav-inner, .main-wrap { max-width: 1344px; }
+    .nav-inner { min-height: 69px; padding-block: 10px; }
+    .brand { gap: 9px; white-space: nowrap; letter-spacing: .015em; }
+    .brand-badge {
+      border-radius: 2px;
+      padding: 7px 6px;
+      background: var(--ink);
+      font-size: .65rem;
+      letter-spacing: .045em;
+    }
+    .nav-tabs { background: transparent; border: 0; border-radius: 0; gap: 3px; }
+    .nav-tab { border-radius: 1px; position: relative; min-height: 38px; }
+    .nav-tab:hover { background: var(--inset); }
+    .nav-tab.active { background: #e9ecf2; box-shadow: none; }
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0;
+      height: 2px;
+      background: var(--navy);
+    }
+    .credit-chip { background: transparent; border: 0; padding-inline: 2px; }
+    .main-wrap { margin-top: 32px; }
+
+    .page-head {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line-strong);
+      border-radius: 0;
+      padding: 16px 0 20px;
+      margin-bottom: 20px;
+    }
+    .page-head h1, .catalog-heading h2 { font-family: var(--display); color: var(--ink); }
+    .page-head h1 { font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.13; letter-spacing: -.045em; }
+    .page-head p { font-size: .94rem; line-height: 1.7; }
+    .page-head.atlas-hero {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      gap: clamp(24px, 4vw, 60px);
+      align-items: stretch;
+      padding: 0 0 26px;
+      margin-bottom: 27px;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 18px 0 12px clamp(0px, 2vw, 26px);
+      min-width: 0;
+    }
+    .hero-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--navy);
+      font-weight: 750;
+      font-size: .78rem;
+      letter-spacing: .16em;
+      margin-bottom: 19px;
+    }
+    .hero-label::before { content: ""; width: 16px; height: 2px; background: var(--coral); }
+    .atlas-hero h1 { font-size: clamp(2.5rem, 5.5vw, 5.35rem); }
+    .hero-title-line { display: block; }
+    .hero-title-line + .hero-title-line { margin-top: 2px; }
+    .atlas-hero p { max-width: 29em; margin-top: 13px; }
+    .atlas-hero .credit-overview {
+      width: min(100%, 300px);
+      margin-top: 24px;
+      padding: 10px 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--line-strong);
+      border-radius: 0;
+    }
+    .credit-overview strong { color: var(--ink); font-family: var(--mono); }
+    .credit-track { height: 5px; margin-top: 7px; }
+    .credit-track, .bench-track, .seat-meter { background: #e6e0d2; }
+    .credit-track span, .bench-track span, .seat-meter span { background: #2857a0; }
+
+    .harbor-figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+    .harbor-mat {
+      border: 1px solid #142c56;
+      background: #132d59;
+      overflow: hidden;
+      flex: 1;
+      min-height: 292px;
+      position: relative;
+    }
+    .harbor-mat canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+    .harbor-figure figcaption { padding: 7px 0 0; font-size: .75rem; color: var(--muted); text-align: right; }
+
+    .card { border-radius: 4px; }
+    .catalog-panel { padding: clamp(12px, 2vw, 22px); }
+    .catalog-heading h2 { margin: 0; font-size: clamp(1.34rem, 3vw, 2rem); font-weight: 750; }
+    .catalog-top, .catalog-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 13px; }
+    .catalog-top { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 13px; }
+    .catalog-tools { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+    .settings summary { padding-inline: 5px; }
+    .filters { gap: 6px 14px; }
+    .search-input { width: min(100%, 290px); }
+    .search-input, select, input { background-color: #fffdf8; }
+    button { border-radius: 4px; }
+    button.btn-quiet { background: var(--surface); }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible, .context-feedback:focus-visible {
+      outline-color: #2a57a0;
+    }
+    .catalog-table, .rec-card, .bench-result, .kpi-box, .lit-item, .create-drawer { border-radius: 4px; }
+    .catalog-table thead th { background: #eee7d7; color: var(--ink); }
+    .catalog-table .course-row:hover { background: #f6f1e5; }
+    .course-name, .course-state { color: var(--ink); }
+    .code-id { color: var(--navy); }
+    .pill.ge { background: #e7edf8; color: #264675; }
+    .pill.act { background: #f8e1d2; color: #884022; }
+    .stars { color: #9a4a20; }
+    .slot.active-course.is-activity { background: #96512f; }
+    .schedule-legend span::before { background: var(--navy); }
+    .schedule-legend span:nth-child(2)::before { background: #96512f; }
+    .bench-row.degraded .bench-track span { background: #aa531d; }
+    .kpi-box strong { font-size: 1.26rem; color: var(--navy); }
+    .lit-item h4 { font-family: var(--display); font-size: 1rem; }
+
+    @media (min-width: 950px) {
+      .harbor-mat { min-height: 340px; }
+    }
+    @media (max-width: 700px) {
+      .nav-inner { min-height: 0; padding-block: 6px; }
+      .nav-tools { gap: 4px; }
+      .nav-tools .credit-chip { display: none; }
+      .main-wrap { margin-top: 18px; }
+      .page-head.atlas-hero { grid-template-columns: 1fr; gap: 15px; padding-bottom: 15px; margin-bottom: 17px; }
+      .hero-copy { padding: 6px 0 0; }
+      .hero-label { margin-bottom: 10px; }
+      .atlas-hero h1 { font-size: clamp(2.3rem, 9.5vw, 3.7rem); }
+      .hero-title-line { display: inline; }
+      .atlas-hero p { margin-top: 6px; }
+      .atlas-hero .credit-overview { margin-top: 11px; }
+      .harbor-mat { min-height: 0; aspect-ratio: 2 / 1; }
+      .catalog-top { align-items: flex-start; }
+      .catalog-table .course-row { border-radius: 5px; }
+    }
+
+    .course-link, .course-link:hover, .course-link:active {
+      display: inline;
+      min-height: 0;
+      max-width: 100%;
+      padding: 4px 0;
+      text-align: left;
+      color: var(--navy);
+      background: transparent;
+      border: 0;
+      text-decoration: underline;
+      text-decoration-color: #7d96c0;
+      text-underline-offset: 3px;
+      transform: none;
+      box-shadow: none;
+    }
+    .course-link:hover { text-decoration-color: currentColor; }
+    .seat-count { display: block; margin-top: 3px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .sim-panel { padding: 13px; background: #e9edf5; border: 1px solid #c6d2ea; margin: 8px 0 13px; }
+    .sim-panel h3 { margin: 0 0 5px; font-size: 1rem; }
+    .sim-panel p { margin: 3px 0; font-size: .84rem; }
+    .sim-panel label { font-weight: 700; font-size: .84rem; }
+    .sim-panel select { margin-left: 7px; }
+    .sim-status { display: block; color: var(--navy); font-weight: 700; font-size: .76rem; }
+    .probability-note { margin: 0 0 8px; font-size: .8rem; color: var(--muted); }
+    .probability-note summary { min-height: 30px; cursor: pointer; }
+    .probability-note p { margin: 0 0 6px; }
+    .rec-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .seat-meter { width: 92px; }
+    #courseDialog {
+      width: min(calc(100% - 22px), 680px);
+      max-height: min(88vh, 800px);
+      padding: 0;
+      background: var(--surface);
+      border-color: var(--line-strong);
+      border-radius: 8px;
+    }
+    #courseDialog[open] { display: flex; flex-direction: column; }
+    .detail-header { position: relative; padding: 16px 56px 13px 20px; background: var(--inset); border-bottom: 1px solid var(--line); }
+    .detail-header h2 { font-family: var(--display); font-size: clamp(1.35rem, 4vw, 2rem); overflow-wrap: anywhere; }
+    .detail-header p { margin: 5px 0; font-size: .85rem; }
+    .detail-header .close-dialog { min-width: 36px; }
+    .detail-body { padding: 16px 20px; overflow: auto; overscroll-behavior: contain; }
+    .detail-note { color: var(--muted); font-size: .79rem; margin: 0 0 10px; }
+    .detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .detail-stats div { background: #e9edf5; padding: 9px 10px; min-width: 0; }
+    .detail-stats span { display: block; color: var(--ink-2); font-size: .76rem; }
+    .detail-stats strong { display: block; font-variant-numeric: tabular-nums; }
+    .detail-section { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+    .detail-section h3 { margin: 0 0 5px; font-family: var(--display); }
+    .detail-section p { margin: 3px 0; }
+    .assessment-list, .grade-list { list-style: none; margin: 7px 0; padding: 0; }
+    .assessment-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 5px; }
+    .assessment-list li { display: flex; justify-content: space-between; gap: 5px; background: var(--inset); padding: 5px 8px; font-size: .82rem; }
+    .grade-summary { display: flex; flex-wrap: wrap; gap: 2px 9px; align-items: center; }
+    .grade-summary strong { color: var(--navy); }
+    .grade-summary span { color: var(--muted); font-size: .82rem; }
+    .grade-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 45px; align-items: center; gap: 6px; margin: 5px 0; font-size: .8rem; }
+    .grade-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .grade-track { display: block; height: 8px; background: #eee6d8; border-radius: 5px; overflow: hidden; }
+    .grade-track span { display: block; height: 100%; background: #9d715a; }
+    .grade-high .grade-track span { background: var(--navy); }
+    .detail-footer { border-top: 1px solid var(--line); background: var(--inset); padding: 9px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px; }
+    .bench-row small { color: var(--muted); grid-column: 1 / -1; }
+    .lit-item a { color: var(--navy); text-underline-offset: 3px; }
+    @media (max-width: 460px) {
+      .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-body, .detail-footer { padding-inline: 12px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-badge">NKUST</span>
+        <span>高科大選課規劃</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主要功能">
+        <button class="nav-tab active" data-view="catalog" onclick="switchView('catalog')" aria-current="page">選課大廳</button>
+        <button class="nav-tab" data-view="timetable" onclick="switchView('timetable')">我的週課表</button>
+        <button class="nav-tab" data-view="freeslot" onclick="switchView('freeslot')">空堂搜尋</button>
+        <button class="nav-tab" data-view="benchmark" onclick="switchView('benchmark')">效能與文獻</button>
+      </nav>
+
+      <div class="nav-tools">
+        <a class="credit-chip" href="#view-timetable" onclick="event.preventDefault(); switchView('timetable');" id="navSummary">0 門 · 0／25 學分</a>
+        <button class="btn-light btn-sm" onclick="handleUndo()">復原 (<span id="navUndo">0</span>)</button>
+        <button class="btn-light btn-sm" onclick="exportScheduleCSV()">匯出課表</button>
+        <button class="btn-light btn-sm" onclick="resetSystem()">重置</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div id="toastBar" class="toast-bar" hidden><span id="toastText" role="status"></span><button class="btn-light btn-sm" type="button" onclick="this.parentElement.hidden = true">關閉</button></div>
+
+    <!-- ==================== 畫面 1：選課與活動大廳 ==================== -->
+    <section id="view-catalog" class="view-section active">
+      <div class="page-head atlas-hero">
+        <div class="hero-copy">
+          <div class="hero-label">課程與活動衝堂檢查</div>
+          <h1><span class="hero-title-line">選課與</span><span class="hero-title-line">活動大廳</span></h1>
+          <p>搜尋課程與活動，加入前自動檢查時段、校區與學分。</p>
+          <div class="credit-overview">
+            <span>已選學分</span>
+            <strong id="creditTotal">0／25</strong>
+            <div class="credit-track" id="creditProgress" role="progressbar" aria-label="已選學分" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><span id="creditFill"></span></div>
+          </div>
+        </div>
+        <figure class="harbor-figure" aria-label="以高雄港為靈感的版畫，描繪港區起重機、日光和水面">
+          <div class="harbor-mat"><canvas id="harborPrint" width="1200" height="750" aria-hidden="true"></canvas></div>
+          <figcaption>港都晨光</figcaption>
+        </figure>
+      </div>
+      <div class="card catalog-panel">
+        <div class="catalog-top">
+          <div class="catalog-heading"><h2>查找課程</h2></div>
+          <div class="toolbar catalog-tools">
+          <details class="settings">
+            <summary>選課設定</summary>
+            <div class="toolbar-group settings-controls">
+            <select id="gradeSelect" aria-label="年級" onchange="updateProfile()">
+              <option value="4" selected>大四</option>
+              <option value="3">大三</option>
+              <option value="2">大二</option>
+              <option value="1">大一</option>
+            </select>
+            <select id="geSelect" aria-label="博雅通識修課紀錄" onchange="updateProfile()">
+              <option value="false" selected>未修過博雅通識</option>
+              <option value="true">已修過博雅通識</option>
+            </select>
+            <select id="rankSelect" aria-label="志願順序" onchange="updateProfile()">
+              <option value="1" selected>第 1 志願</option>
+              <option value="2">第 2 志願</option>
+              <option value="3">第 3 志願</option>
+            </select>
+            <select id="maxCreditSelect" aria-label="學分上限" onchange="updateProfile()">
+              <option value="22">上限 22 學分</option>
+              <option value="25" selected>上限 25 學分</option>
+              <option value="28">上限 28 學分</option>
+            </select>
+            </div>
+          </details>
+          <div class="toolbar-group">
+            <button class="btn-light btn-sm" id="simulationToggle" type="button" aria-pressed="false" onclick="toggleSimulation()">模擬模式</button>
+            <button class="btn-light btn-sm" id="rushButton" type="button" onclick="simulateCampusRush()" hidden>模擬選課潮</button>
+            <button class="btn-sm" id="createToggle" type="button" aria-expanded="false" aria-controls="createDrawer" onclick="toggleCreateDrawer()">＋ 新增課程／活動</button>
+          </div>
+        </div>
+
+        </div>
+
+        <section id="simulationPanel" class="sim-panel" hidden>
+          <h3>模擬其他同學選課</h3>
+          <label>操作對象<select id="simPeer" onchange="renderAll()">
+            <option value="peer-lin">林同學</option><option value="peer-chen">陳同學</option><option value="peer-wang">王同學</option>
+          </select></label>
+          <p><strong>這位同學的課表</strong> <span id="simSchedule"></span></p>
+          <p>在課程列按「＋加選」或「－退選」。系統依這位同學的時段與校區檢查衝堂，再更新全班名額或候補。</p>
+        </section>
+
+        <!-- 新增課程或活動表單 -->
+        <div id="createDrawer" class="create-drawer">
+          <div class="toolbar-group">
+            <input id="newCode" placeholder="代碼 (如 A401)" style="width:110px;" />
+            <input id="newName" placeholder="課程或活動名稱" style="width:165px;" />
+            <select id="newCampus">
+              <option value="建工">建工校區</option>
+              <option value="第一">第一校區</option>
+              <option value="楠梓">楠梓校區</option>
+              <option value="燕巢">燕巢校區</option>
+              <option value="旗津">旗津校區</option>
+            </select>
+            <select id="newCategory">
+              <option value="社團活動">社團活動</option>
+              <option value="博雅通識">博雅通識</option>
+              <option value="專業選修">專業選修</option>
+              <option value="本班必修">本班必修</option>
+            </select>
+            <input id="newCredits" type="number" min="0" max="4" value="0" style="width:62px;" title="學分數" />
+            <select id="newDay">
+              <option value="1">週一</option>
+              <option value="2">週二</option>
+              <option value="3">週三</option>
+              <option value="4">週四</option>
+              <option value="5">週五</option>
+            </select>
+            <input id="newStartP" type="number" min="1" max="10" value="5" style="width:56px;" title="開始節次" />
+            <span>～</span>
+            <input id="newEndP" type="number" min="1" max="10" value="6" style="width:56px;" title="結束節次" />
+            <input id="newCap" type="number" min="1" max="200" value="30" style="width:66px;" title="名額上限" />
+            <button class="btn-sm" onclick="createCustomItem()">加到課程大廳</button>
+          </div>
+        </div>
+
+        <!-- 多維度篩選列 -->
+        <div class="toolbar filters">
+          <div class="toolbar-group filter-fields">
+            <input id="filterKeyword" aria-label="搜尋課程代碼或名稱" class="search-input" type="search" placeholder="搜尋課程代碼或名稱" oninput="renderAll()" />
+            <select id="filterCampus" aria-label="校區" onchange="renderAll()">
+              <option value="">全部校區</option>
+              <option value="建工">建工</option>
+              <option value="第一">第一</option>
+              <option value="楠梓">楠梓</option>
+              <option value="燕巢">燕巢</option>
+              <option value="旗津">旗津</option>
+            </select>
+            <select id="filterCategory" aria-label="類別" onchange="renderAll()">
+              <option value="">全部類別</option>
+              <option value="博雅通識">博雅通識</option>
+              <option value="本班必修">本班必修</option>
+              <option value="專業選修">專業選修</option>
+              <option value="社團活動">社團活動</option>
+              <option value="體育">體育</option>
+            </select>
+            <select id="filterDay" aria-label="星期" onchange="renderAll()">
+              <option value="">全部星期</option>
+              <option value="1">週一</option>
+              <option value="2">週二</option>
+              <option value="3">週三</option>
+              <option value="4">週四</option>
+              <option value="5">週五</option>
+            </select>
+
+          </div>
+
+          <details class="settings quick-tools">
+            <summary>快速代碼工具</summary>
+            <div class="toolbar-group settings-controls">
+            <input id="quickCode" aria-label="快速查詢課程代碼" placeholder="快速代碼 (如 C101)" style="width:155px;" />
+            <button class="btn-light btn-sm" onclick="quickHashQuery()">Hash 查詢</button>
+            <button class="btn-sm" onclick="quickEnroll()">快速加選</button>
+            </div>
+          </details>
+        </div>
+        <div class="result-line"><strong id="catalogCount" role="status"></strong></div>
+        <div id="catalogFeedback" class="context-feedback" role="status" tabindex="-1" hidden></div>
+
+        <details class="probability-note"><summary>選上機率如何估算？</summary>
+          <p>博雅通識的基準分數依年級與修課紀錄調整，大三、大四且未修過博雅通識優先。模型再加入志願、剩餘名額與候補人數，換算成百分比與星等。時段衝突以加選時的檢查為準。</p>
+        </details>
+        <div class="table-box catalog-table">
+          <table>
+            <thead>
+              <tr>
+                <th>代碼</th>
+                <th>名稱</th>
+                <th>校區 / 類別</th>
+                <th>上課時段</th>
+                <th>目前人數／上限</th>
+                <th>選上機率（估算）</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：我的週課表 ==================== -->
+    <section id="view-timetable" class="view-section">
+      <div class="page-head"><div><h1>我的週課表</h1><p>查看已選課程與活動，點選空格可保留時段。</p></div></div>
+      <div class="split-layout">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <strong>週課表</strong>
+              <span class="tag">點擊空格鎖定保留時段</span>
+            </div>
+            <div class="toolbar-group">
+              <select id="lockDay" aria-label="保留時段星期">
+                <option value="1">週一</option>
+                <option value="2">週二</option>
+                <option value="3">週三</option>
+                <option value="4" selected>週四</option>
+                <option value="5">週五</option>
+              </select>
+              <input id="lockStart" aria-label="保留時段開始節次" type="number" min="1" max="10" value="6" style="width:54px;" />
+              <span>～</span>
+              <input id="lockEnd" aria-label="保留時段結束節次" type="number" min="1" max="10" value="7" style="width:54px;" />
+              <button class="btn-warn btn-sm" onclick="lockRange()">鎖定時段</button>
+            </div>
+          </div>
+
+          <div class="schedule-tools">
+            <div class="schedule-legend"><span>課程</span><span>活動</span><span>保留時段</span></div>
+            <label class="mobile-day">顯示星期
+              <select id="scheduleDay" onchange="setScheduleDay(this.value)">
+                <option value="1">週一</option><option value="2">週二</option><option value="3">週三</option><option value="4">週四</option><option value="5">週五</option>
+              </select>
+            </label>
+          </div>
+          <div class="timetable-wrap" id="scheduleGrid" data-day="1">
+            <table class="timetable">
+              <thead>
+                <tr>
+                  <th>節次</th>
+                  <th scope="col" data-weekday="1">週一</th>
+                  <th scope="col" data-weekday="2">週二</th>
+                  <th scope="col" data-weekday="3">週三</th>
+                  <th scope="col" data-weekday="4">週四</th>
+                  <th scope="col" data-weekday="5">週五</th>
+                </tr>
+              </thead>
+              <tbody id="timetableBody"></tbody>
+            </table>
+          </div>
+
+          <details class="settings data-details"><summary>查看課表 Linked List</summary><div id="llVisual" class="ll-bar">HEAD → NULL</div></details>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <strong>已選清單</strong>
+                <span class="tag">Merge Sort</span>
+              </div>
+              <select id="sortSelect" onchange="renderAll()">
+                <option value="time">依時間先後</option>
+                <option value="priority">依選上機率</option>
+                <option value="credits">依學分高低</option>
+                <option value="code">依課程代碼</option>
+              </select>
+            </div>
+
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>代碼</th>
+                    <th>名稱</th>
+                    <th>校區</th>
+                    <th>學分</th>
+                    <th>時段</th>
+                    <th>退選</th>
+                  </tr>
+                </thead>
+                <tbody id="enrolledBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar" style="margin-bottom:6px;">
+              <strong>候補排隊狀態</strong>
+              <span class="tag">FIFO Queue</span>
+            </div>
+            <div id="waitlistBox" style="font-size:0.84rem; color:var(--ink-2);">目前無候補排隊。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：空堂搜尋 ==================== -->
+    <section id="view-freeslot" class="view-section">
+      <div class="page-head"><div><h1>空堂搜尋</h1><p>指定星期與節次，尋找可以排進課表的課程或活動。</p></div></div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <strong>空堂時段搜尋</strong>
+            <span class="tag">BST 區間剪枝</span>
+          </div>
+          <div class="toolbar-group">
+            <select id="bstDay" aria-label="搜尋星期">
+              <option value="1">週一</option>
+              <option value="2">週二</option>
+              <option value="3" selected>週三</option>
+              <option value="4">週四</option>
+              <option value="5">週五</option>
+            </select>
+            <span>第</span>
+            <input id="bstStart" aria-label="搜尋開始節次" type="number" min="1" max="10" value="6" style="width:60px;" />
+            <span>至</span>
+            <input id="bstEnd" aria-label="搜尋結束節次" type="number" min="1" max="10" value="9" style="width:60px;" />
+            <span>節</span>
+            <button onclick="searchFreeSlots()">搜尋無衝堂項目</button>
+          </div>
+        </div>
+
+        <div id="freeSummary" class="result-line" role="status"></div>
+        <details class="settings data-details"><summary>搜尋明細</summary><p id="bstMeta"></p></details>
+        <div id="freeFeedback" class="context-feedback" role="status" tabindex="-1" hidden></div>
+        <div id="bstCards" class="rec-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 4：效能與文獻 ==================== -->
+    <section id="view-benchmark" class="view-section">
+      <div class="page-head"><div><h1>效能與文獻</h1><p>比較雜湊碰撞、排序與時段搜尋的實測結果。</p></div></div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <strong>Hash Table 碰撞與效能實測</strong>
+          </div>
+          <div class="toolbar-group">
+            <button id="degradeBtn" class="btn-warn btn-sm" onclick="toggleHashDegrade()">切換 Hash 碰撞退化</button>
+            <button class="btn-light btn-sm" onclick="runBenchmark(1000)">實測 1,000 筆</button>
+            <button class="btn-sm" onclick="runBenchmark(5000)">實測 5,000 筆</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><span>Hash 桶數 / 擴容次數</span><strong id="kpiCap">16 / 0</strong></div>
+          <div class="kpi-box"><span>負載因子 (α)</span><strong id="kpiLoad">0.75</strong></div>
+          <div class="kpi-box"><span>最大碰撞鏈長</span><strong id="kpiChain">2</strong></div>
+          <div class="kpi-box"><span>最近查詢比對次數</span><strong id="kpiProbe">1</strong></div>
+        </div>
+
+        <div id="benchResult" class="bench-result" role="status">選擇測試筆數以顯示耗時比較。</div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:10px;">
+          <strong>文獻分析：排序與雜湊效能對比</strong>
+        </div>
+        <div class="lit-grid">
+          <article class="lit-item">
+            <h4>排序何時可能較快？</h4>
+            <small>Albutiu、Kemper、Neumann · PVLDB 2012</small>
+            <p>研究指出，多核心記憶體環境下，排序合併連接可以利用快取區域性與循序記憶體存取，並在其部分測試條件下勝過雜湊連接。</p>
+            <a href="https://www.vldb.org/pvldb/vol5/p1064_martina-cezaraalbutiu_vldb2012.pdf" target="_blank" rel="noopener noreferrer">閱讀論文</a>
+          </article>
+          <article class="lit-item">
+            <h4>資料量與實作會改變比較結果</h4>
+            <small>Balkesen 等人 · PVLDB 2013</small>
+            <p>比較平行記憶體連接時，研究測得 radix hash 在其多數條件下更快，排序合併在非常大的輸入上才接近。論文測的是資料庫連接，本頁測量建索引後查找課程。</p>
+            <a href="https://www.vldb.org/pvldb/vol7/p85-balkesen.pdf" target="_blank" rel="noopener noreferrer">閱讀論文</a>
+          </article>
+          <article class="lit-item">
+            <h4>Hash 碰撞如何拖慢查詢？</h4>
+            <small>Richter、Alvarez、Dittrich · PVLDB 2015</small>
+            <p>雜湊效能會受負載因子與鍵值分布影響。此作業使用鏈結串列處理碰撞，當多個鍵集中到同一桶，平均比較次數會增加。若所有鍵都在同一桶，最差需線性掃過整條鏈。</p>
+            <a href="https://www.vldb.org/pvldb/vol9/p96-richter.pdf" target="_blank" rel="noopener noreferrer">閱讀論文</a>
+          </article>
+          <article class="lit-item">
+            <h4>如何解讀本頁的實測？</h4>
+            <p>正常擴容 Hash、固定 4 桶的退化 Hash、排序後二分搜尋都使用相同課程與查詢。可一起觀察耗時、最大碰撞鏈與平均比較次數。週課表則用自製合併排序產生有序清單。</p>
+          </article>
+        </div>
+
+      </div>
+    </section>
+  </main>
+  <dialog id="courseDialog" aria-labelledby="courseDialogTitle">
+    <header class="detail-header">
+      <form method="dialog"><button class="btn-light close-dialog" aria-label="關閉課程詳情">×</button></form>
+      <p class="code-id" id="courseDialogCode"></p>
+      <h2 id="courseDialogTitle"></h2>
+      <p id="courseDialogMeta"></p>
+    </header>
+    <div class="detail-body" id="courseDialogBody">
+      <p class="detail-note">作業示範資料。課程大綱、評分、歷年分布與選課人數皆用於模擬。</p>
+      <div id="courseDialogContent"></div>
+    </div>
+    <footer class="detail-footer">
+      <button id="courseDialogReserve" class="btn-light" type="button">保留此上課時段</button>
+      <button id="courseDialogDrop" type="button">加選</button>
+    </footer>
+  </dialog>
+
+  <script>
+    function drawHarborPrint() {
+      const canvas = document.getElementById("harborPrint");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const width = 800;
+      const height = 500;
+      const paper = "#f6e5bd";
+      const ink = "#132d59";
+      const blue = "#264e91";
+      const orange = "#f5955e";
+
+      function shape(points, color) {
+        ctx.beginPath();
+        points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function line(points, color, weight = 1) {
+        ctx.beginPath();
+        points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = weight;
+        ctx.stroke();
+      }
+
+      ctx.scale(canvas.width / width, canvas.height / height);
+      ctx.fillStyle = ink;
+      ctx.fillRect(0, 0, width, height);
+      for (let x = 20; x <= width; x += 38) line([[x, 0], [x, height]], "#f6e5bd19");
+      for (let y = 14; y <= height; y += 38) line([[0, y], [width, y]], "#f6e5bd19");
+
+      // The sun and rings borrow the geometry of a harbor chart.
+      const sunX = 565;
+      const sunY = 173;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 102, 0, Math.PI * 2);
+      ctx.fillStyle = orange;
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      for (let y = 181; y < 278; y += 5) line([[450, y], [670, y]], "#a95045a0", 1.2);
+      ctx.restore();
+      for (const radius of [124, 143]) {
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, radius, 3.45, 6.52);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#f6e5bd92";
+        ctx.stroke();
+      }
+      line([[37, 56], [62, 56]], paper);
+      line([[49.5, 43.5], [49.5, 68.5]], paper);
+      ctx.beginPath();
+      ctx.arc(49.5, 56, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      shape([[0, 276], [105, 230], [185, 250], [256, 217], [305, 249], [392, 270], [482, 230], [588, 270], [680, 257], [800, 229], [800, 380], [0, 380]], blue);
+      shape([[0, 299], [102, 294], [185, 273], [372, 288], [490, 261], [620, 285], [800, 276], [800, 500], [0, 500]], "#1c3c76");
+
+      // Three port cranes and the breakwater form the foreground silhouette.
+      for (const [x, base, top, reach] of [[96, 326, 178, 147], [210, 329, 195, 131], [318, 333, 223, 86]]) {
+        const tip = x + reach;
+        line([[x - 8, base], [x, top], [x + 15, base]], paper, 3);
+        line([[x - 26, top + 30], [x, top], [tip, top + 7]], paper, 3);
+        line([[x + 6, top + 39], [tip, top + 7], [tip, top + 58]], paper, 1.4);
+        line([[x - 4, top + 94], [x + 9, top + 110]], paper, 1.4);
+        line([[tip - 7, top + 57], [tip + 8, top + 57]], orange, 2);
+      }
+      shape([[0, 327], [234, 318], [377, 337], [467, 352], [391, 365], [0, 358]], ink);
+      line([[0, 327], [234, 318], [377, 337], [467, 352]], paper, 1.6);
+      for (let x = 12; x < 318; x += 24) line([[x, 336], [x + 12, 336]], "#f6e5bd94", 1.2);
+
+      // Broken strokes suggest the water and the sun's reflection.
+      for (let row = 0; row < 12; row++) {
+        const y = 367 + row * 11;
+        const ripples = 5 + row % 3;
+        for (let index = 0; index < ripples; index++) {
+          const start = (index * 113 + row * 29) % width;
+          const length = 22 + (row * 7 + index * 19) % 89;
+          line([[start, y], [start + length, y]], "#afc5e08c", row % 3 === 0 ? 1.6 : 1);
+        }
+        const center = sunX + (row % 4 - 1.5) * 8;
+        const spread = 13 + row * 5;
+        line([[center - spread, y - 3], [center + spread, y - 3]], "#f5955eb8", 1.5);
+      }
+
+      ctx.strokeStyle = "#f6e5bd74";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(13, 13, width - 26, height - 26);
+
+      // A fixed seed keeps the print grain consistent across page loads.
+      let seed = 1949;
+      function random() {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      for (let dot = 0; dot < 12500; dot++) {
+        ctx.fillStyle = dot % 3 === 0 ? "#0c193523" : "#f6e5bd1b";
+        const x = random() * width;
+        const y = random() * height;
+        const size = .35 + random() * 1.3;
+        ctx.fillRect(x, y, size, size * .75);
+      }
+    }
+
+    const STORAGE_KEY = "nkust_course_system_v1";
+    const DAYS = ["", "週一", "週二", "週三", "週四", "週五"];
+    const CLOCKS = [
+      ["", ""],
+      ["08:10", "09:00"], ["09:10", "10:00"], ["10:10", "11:00"], ["11:10", "12:00"],
+      ["13:30", "14:20"], ["14:30", "15:20"], ["15:30", "16:20"], ["16:30", "17:20"],
+      ["17:30", "18:20"], ["18:30", "19:20"]
+    ];
+
+    class Course {
+      constructor(code, name, campus, category, credits, day, periods, enrolled, capacity) {
+        this.code = code;
+        this.name = name;
+        this.campus = campus;
+        this.category = category;
+        this.credits = credits;
+        this.day = day;
+        this.periods = periods;
+        this.startPeriod = periods[0];
+        this.endPeriod = periods[periods.length - 1];
+        this.enrolledCount = enrolled;
+        this.capacity = capacity;
+        this.waitlist = new WaitlistQueue(code);
+      }
+
+      timeLabel() {
+        let p = "";
+        for (let i = 0; i < this.periods.length; i++) p += (i ? "," : "") + this.periods[i];
+        return `${DAYS[this.day]} 第${p}節 (${CLOCKS[this.startPeriod][0]}-${CLOCKS[this.endPeriod][1]})`;
+      }
+
+      overlapsWith(other) {
+        if (this.day !== other.day) return false;
+        for (let i = 0; i < this.periods.length; i++) {
+          for (let j = 0; j < other.periods.length; j++) {
+            if (this.periods[i] === other.periods[j]) return true;
+          }
+        }
+        return false;
+      }
+
+      // 跨校區緊鄰節次通勤衝堂檢測
+      commuteConflictWith(other) {
+        if (this.day !== other.day) return false;
+        if (this.campus === other.campus) return false;
+        return (this.endPeriod + 1 === other.startPeriod) || (other.endPeriod + 1 === this.startPeriod);
+      }
+
+      isFull() {
+        return this.enrolledCount >= this.capacity;
+      }
+    }
+
+    // 組員 1：自製 Hash Table（Chaining + Rehash）
+    class HashNode {
+      constructor(key, course, next = null) {
+        this.key = key;
+        this.course = course;
+        this.next = next;
+      }
+    }
+
+    class CourseHashTable {
+      constructor(capacity = 16, allowRehash = true) {
+        this.capacity = capacity;
+        this.allowRehash = allowRehash;
+        this.size = 0;
+        this.rehashCount = 0;
+        this.lastProbes = 0;
+        this.buckets = new Array(capacity).fill(null);
+      }
+      _hash(key) {
+        let h = 0;
+        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % this.capacity;
+        return h;
+      }
+      _rehash() {
+        const old = this.buckets;
+        this.capacity *= 2;
+        this.buckets = new Array(this.capacity).fill(null);
+        this.size = 0;
+        this.rehashCount++;
+        for (let i = 0; i < old.length; i++) {
+          let curr = old[i];
+          while (curr !== null) {
+            this.insert(curr.course);
+            curr = curr.next;
+          }
+        }
+      }
+      insert(course) {
+        if (this.allowRehash && (this.size + 1) / this.capacity > 0.75) this._rehash();
+        const idx = this._hash(course.code);
+        let curr = this.buckets[idx];
+        while (curr !== null) {
+          if (curr.key === course.code) { curr.course = course; return; }
+          curr = curr.next;
+        }
+        this.buckets[idx] = new HashNode(course.code, course, this.buckets[idx]);
+        this.size++;
+      }
+      search(code) {
+        const idx = this._hash(code);
+        let curr = this.buckets[idx];
+        let probes = 0;
+        while (curr !== null) {
+          probes++;
+          if (curr.key === code) { this.lastProbes = probes; return curr.course; }
+          curr = curr.next;
+        }
+        this.lastProbes = probes;
+        return null;
+      }
+      maxChain() {
+        let max = 0;
+        for (let i = 0; i < this.buckets.length; i++) {
+          let len = 0, curr = this.buckets[i];
+          while (curr !== null) { len++; curr = curr.next; }
+          if (len > max) max = len;
+        }
+        return max;
+      }
+    }
+
+    // 組員 2：自製 Graph（含時間重疊邊與跨校區通勤衝突邊）
+    class EdgeNode {
+      constructor(idx, reason, next = null) {
+        this.idx = idx;
+        this.reason = reason;
+        this.next = next;
+      }
+    }
+    class VertexNode {
+      constructor(course) {
+        this.course = course;
+        this.head = null;
+      }
+    }
+    class ConflictGraph {
+      constructor() { this.vertices = []; }
+      _indexOf(code) {
+        for (let i = 0; i < this.vertices.length; i++) if (this.vertices[i].course.code === code) return i;
+        return -1;
+      }
+      addNode(course) {
+        if (this._indexOf(course.code) !== -1) return;
+        const idx = this.vertices.length;
+        this.vertices.push(new VertexNode(course));
+        for (let i = 0; i < idx; i++) {
+          const other = this.vertices[i].course;
+          if (other.overlapsWith(course)) {
+            this.vertices[idx].head = new EdgeNode(i, "時段重疊", this.vertices[idx].head);
+            this.vertices[i].head = new EdgeNode(idx, "時段重疊", this.vertices[i].head);
+          } else if (other.commuteConflictWith(course)) {
+            this.vertices[idx].head = new EdgeNode(i, "跨校區趕課", this.vertices[idx].head);
+            this.vertices[i].head = new EdgeNode(idx, "跨校區趕課", this.vertices[i].head);
+          }
+        }
+      }
+      getNeighbors(code) {
+        const u = this._indexOf(code);
+        if (u === -1) return [];
+        const res = [];
+        let curr = this.vertices[u].head;
+        while (curr !== null) {
+          res.push({ course: this.vertices[curr.idx].course, reason: curr.reason });
+          curr = curr.next;
+        }
+        return res;
+      }
+      recommendSafe(enrolledCodes, fixedGrid) {
+        const n = this.vertices.length;
+        const blocked = new Array(n).fill(false);
+        for (let i = 0; i < enrolledCodes.length; i++) {
+          const u = this._indexOf(enrolledCodes[i]);
+          if (u !== -1) {
+            blocked[u] = true;
+            let curr = this.vertices[u].head;
+            while (curr !== null) { blocked[curr.idx] = true; curr = curr.next; }
+          }
+        }
+        const safe = [];
+        for (let i = 0; i < n; i++) {
+          const c = this.vertices[i].course;
+          if (!blocked[i] && !overlapsFixed(c, fixedGrid) && !c.isFull()) safe.push(c);
+        }
+        return safe;
+      }
+    }
+
+    // 組員 3：Bottom-Up Merge Sort 與權重機率評估
+    function calcChance(course, grade, hasGE, rank) {
+      let base = 50;
+      if (course.category === "博雅通識") {
+        if (grade === 4 && !hasGE) base = 96;
+        else if (grade === 3 && !hasGE) base = 86;
+        else if (grade === 4) base = 64;
+        else if (grade === 3) base = 56;
+        else if (grade === 2 && !hasGE) base = 46;
+        else base = 32;
+      } else if (course.category === "社團活動") {
+        base = 88;
+      } else {
+        base = 52 + grade * 8;
+      }
+      const rBonus = rank === 1 ? 6 : (rank === 2 ? 2 : -4);
+      const left = course.capacity - course.enrolledCount;
+      const seatAdj = left <= 0 ? (-28 - course.waitlist.size * 7) : (left <= 2 ? -10 : (left >= 10 ? 4 : 0));
+      const chance = Math.max(5, Math.min(99, Math.round(base + rBonus + seatAdj)));
+      let stars = "★☆☆☆☆";
+      if (chance >= 85) stars = "★★★★★";
+      else if (chance >= 70) stars = "★★★★☆";
+      else if (chance >= 55) stars = "★★★☆☆";
+      else if (chance >= 35) stars = "★★☆☆☆";
+      return { chance, stars, base, rankBonus: rBonus, seatAdjustment: seatAdj };
+    }
+
+    function compareCourses(a, b, mode, grade, hasGE, rank) {
+      if (mode === "time") {
+        if (a.day !== b.day) return a.day < b.day;
+        if (a.startPeriod !== b.startPeriod) return a.startPeriod < b.startPeriod;
+        return a.code <= b.code;
+      }
+      if (mode === "credits") {
+        if (a.credits !== b.credits) return a.credits > b.credits;
+        return a.day <= b.day;
+      }
+      if (mode === "priority") {
+        const ca = calcChance(a, grade, hasGE, rank).chance;
+        const cb = calcChance(b, grade, hasGE, rank).chance;
+        if (ca !== cb) return ca > cb;
+        return a.code <= b.code;
+      }
+      return a.code <= b.code;
+    }
+
+    function mergeSortCourses(list, mode = "time", grade = 4, hasGE = false, rank = 1) {
+      const n = list.length;
+      const arr = new Array(n);
+      for (let i = 0; i < n; i++) arr[i] = list[i];
+      if (n <= 1) return arr;
+      const aux = new Array(n).fill(null);
+      for (let w = 1; w < n; w *= 2) {
+        for (let left = 0; left < n; left += 2 * w) {
+          const mid = left + w;
+          if (mid >= n) continue;
+          const right = Math.min(left + 2 * w, n);
+          let i = left, j = mid, k = left;
+          while (i < mid && j < right) {
+            if (compareCourses(arr[i], arr[j], mode, grade, hasGE, rank)) aux[k++] = arr[i++];
+            else aux[k++] = arr[j++];
+          }
+          while (i < mid) aux[k++] = arr[i++];
+          while (j < right) aux[k++] = arr[j++];
+          for (let idx = left; idx < right; idx++) arr[idx] = aux[idx];
+        }
+      }
+      return arr;
+    }
+
+    // 組員 4：自製 Singly Linked List
+    class ListNode {
+      constructor(course, next = null) { this.course = course; this.next = next; }
+    }
+    class EnrolledLinkedList {
+      constructor() { this.head = null; this.count = 0; }
+      search(code) {
+        let curr = this.head;
+        while (curr !== null) { if (curr.course.code === code) return curr.course; curr = curr.next; }
+        return null;
+      }
+      insertTail(course) {
+        if (this.search(course.code) !== null) return false;
+        const node = new ListNode(course);
+        if (this.head === null) this.head = node;
+        else { let c = this.head; while (c.next !== null) c = c.next; c.next = node; }
+        this.count++;
+        return true;
+      }
+      delete(code) {
+        let curr = this.head, prev = null;
+        while (curr !== null) {
+          if (curr.course.code === code) {
+            if (prev === null) this.head = curr.next;
+            else prev.next = curr.next;
+            this.count--;
+            return curr.course;
+          }
+          prev = curr; curr = curr.next;
+        }
+        return null;
+      }
+      findConflict(cand) {
+        let curr = this.head;
+        while (curr !== null) {
+          if (curr.course.overlapsWith(cand)) return { course: curr.course, reason: "時段重疊" };
+          if (curr.course.commuteConflictWith(cand)) return { course: curr.course, reason: `跨校區趕課（${curr.course.campus} ↔ ${cand.campus}）` };
+          curr = curr.next;
+        }
+        return null;
+      }
+      toArray() {
+        const res = [];
+        let curr = this.head;
+        while (curr !== null) { res.push(curr.course); curr = curr.next; }
+        return res;
+      }
+      totalCredits() {
+        let sum = 0, curr = this.head;
+        while (curr !== null) { sum += curr.course.credits; curr = curr.next; }
+        return sum;
+      }
+    }
+
+    // 組員 5：自製 Stack & Queue
+    class LinkNode {
+      constructor(data, next = null) { this.data = data; this.next = next; }
+    }
+    class ActionStack {
+      constructor() { this.top = null; this.size = 0; }
+      push(type, course) { this.top = new LinkNode({ type, course }, this.top); this.size++; }
+      pop() {
+        if (this.top === null) return null;
+        const val = this.top.data; this.top = this.top.next; this.size--; return val;
+      }
+    }
+    class WaitlistQueue {
+      constructor(code) { this.code = code; this.front = null; this.rear = null; this.size = 0; }
+      hasId(id) {
+        let c = this.front;
+        while (c !== null) { if (c.data.id === id) return true; c = c.next; }
+        return false;
+      }
+      enqueue(id, name) {
+        if (this.hasId(id)) return -1;
+        const node = new LinkNode({ id, name });
+        if (this.rear === null) this.front = this.rear = node;
+        else { this.rear.next = node; this.rear = node; }
+        this.size++;
+        return this.size;
+      }
+      remove(id) {
+        let previous = null;
+        let node = this.front;
+        while (node !== null && node.data.id !== id) { previous = node; node = node.next; }
+        if (node === null) return false;
+        if (previous === null) this.front = node.next;
+        else previous.next = node.next;
+        if (this.rear === node) this.rear = previous;
+        this.size--;
+        return true;
+      }
+      dequeue() {
+        if (this.front === null) return null;
+        const info = this.front.data;
+        this.front = this.front.next;
+        if (this.front === null) this.rear = null;
+        this.size--;
+        return info;
+      }
+      toArray() {
+        const arr = [];
+        let c = this.front;
+        while (c !== null) { arr.push(c.data); c = c.next; }
+        return arr;
+      }
+    }
+
+    // 組員 6：自製 BST
+    class BSTNode {
+      constructor(course) { this.course = course; this.left = null; this.right = null; }
+    }
+    class CourseScheduleBST {
+      constructor() { this.root = null; }
+      _cmp(a, b) {
+        if (a.day !== b.day) return a.day - b.day;
+        if (a.startPeriod !== b.startPeriod) return a.startPeriod - b.startPeriod;
+        return a.code < b.code ? -1 : (a.code > b.code ? 1 : 0);
+      }
+      insert(course) { this.root = this._ins(this.root, course); }
+      _ins(node, course) {
+        if (node === null) return new BSTNode(course);
+        const c = this._cmp(course, node.course);
+        if (c < 0) node.left = this._ins(node.left, course);
+        else if (c > 0) node.right = this._ins(node.right, course);
+        else node.course = course;
+        return node;
+      }
+      query(day, sP, eP, enrolledLL, fixedGrid) {
+        const found = [];
+        const stat = { visited: 0 };
+        this._dfs(this.root, day, sP, eP, enrolledLL, fixedGrid, found, stat);
+        return { found, visited: stat.visited };
+      }
+      _dfs(node, day, sP, eP, enrolledLL, fixedGrid, found, stat) {
+        if (node === null) return;
+        stat.visited++;
+        const c = node.course;
+        if (c.day > day || (c.day === day && c.startPeriod > eP)) {
+          this._dfs(node.left, day, sP, eP, enrolledLL, fixedGrid, found, stat);
+          return;
+        }
+        if (c.day < day) {
+          this._dfs(node.right, day, sP, eP, enrolledLL, fixedGrid, found, stat);
+          return;
+        }
+        this._dfs(node.left, day, sP, eP, enrolledLL, fixedGrid, found, stat);
+        if (c.day === day && c.startPeriod >= sP && c.endPeriod <= eP) {
+          if ((!enrolledLL || enrolledLL.findConflict(c) === null) && !overlapsFixed(c, fixedGrid)) {
+            found.push(c);
+          }
+        }
+        this._dfs(node.right, day, sP, eP, enrolledLL, fixedGrid, found, stat);
+      }
+    }
+
+    // 系統狀態與持久化儲存
+    let app = null;
+    let degradedHash = false;
+
+    function createFixedGrid() {
+      const g = new Array(6);
+      for (let d = 0; d < 6; d++) g[d] = new Array(11).fill(false);
+      g[4][6] = true;
+      g[4][7] = true;
+      return g;
+    }
+
+    function overlapsFixed(course, grid) {
+      for (let i = 0; i < course.periods.length; i++) {
+        if (grid[course.day] && grid[course.day][course.periods[i]]) return true;
+      }
+      return false;
+    }
+
+    function defaultCourses() {
+      const list = [
+        new Course("G201", "科技與倫理", "建工", "博雅通識", 2, 3, [6, 7], 23, 25),
+        new Course("G202", "AI應用與社會", "建工", "博雅通識", 2, 3, [6, 7], 20, 20),
+        new Course("G203", "心理學探索", "第一", "博雅通識", 2, 3, [8, 9], 18, 20),
+        new Course("G204", "電影美學賞析", "建工", "博雅通識", 2, 2, [6, 7], 24, 25),
+        new Course("G205", "音樂與生活", "楠梓", "博雅通識", 2, 4, [6, 7], 15, 20),
+        new Course("G206", "台灣歷史與文化", "燕巢", "博雅通識", 2, 5, [6, 7], 16, 22),
+        new Course("C101", "資料結構", "建工", "本班必修", 3, 1, [2, 3, 4], 42, 45),
+        new Course("C102", "線性代數", "建工", "本班必修", 3, 1, [3, 4], 38, 40),
+        new Course("C103", "作業系統", "建工", "本班必修", 3, 2, [2, 3, 4], 45, 45),
+        new Course("C104", "資料庫系統", "建工", "專業選修", 3, 4, [2, 3, 4], 27, 30),
+        new Course("C105", "計算機網路", "第一", "專業選修", 3, 5, [2, 3, 4], 25, 30),
+        new Course("P301", "羽球體育", "建工", "體育", 0, 4, [8, 9], 33, 35),
+        new Course("A401", "資工系學會例會", "建工", "社團活動", 0, 1, [5, 6], 18, 40),
+        new Course("A402", "跨校區創客工作坊", "燕巢", "社團活動", 0, 1, [5, 6], 12, 30)
+      ];
+      list[1].waitlist.enqueue("peer-lin", "林同學");
+      list[8].waitlist.enqueue("peer-chen", "陳同學");
+      return list;
+    }
+
+    function rebuildStructures(courses) {
+      const db = degradedHash ? new CourseHashTable(4, false) : new CourseHashTable(16, true);
+      const graph = new ConflictGraph();
+      const bst = new CourseScheduleBST();
+      for (let i = 0; i < courses.length; i++) {
+        db.insert(courses[i]);
+        graph.addNode(courses[i]);
+        bst.insert(courses[i]);
+      }
+      db.search("G202");
+      app.db = db;
+      app.graph = graph;
+      app.bst = bst;
+    }
+
+    function saveState() {
+      try {
+        const data = {
+          grade: app.grade,
+          hasGE: app.hasGE,
+          rank: app.rank,
+          maxCredits: app.maxCredits,
+          fixedGrid: app.fixedGrid,
+          peerSchedules: app.peerSchedules,
+          enrolledCodes: app.enrolled.toArray().map(c => c.code),
+          courses: app.courses.map(c => ({
+            code: c.code,
+            name: c.name,
+            campus: c.campus,
+            category: c.category,
+            credits: c.credits,
+            day: c.day,
+            periods: c.periods,
+            enrolledCount: c.enrolledCount,
+            capacity: c.capacity,
+            waitlist: c.waitlist.toArray()
+          }))
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function initSystem(forceDefault = false) {
+      app = {
+        grade: 4,
+        hasGE: false,
+        rank: 1,
+        maxCredits: 25,
+        courses: [],
+        db: null,
+        graph: null,
+        bst: null,
+        enrolled: new EnrolledLinkedList(),
+        undoStack: new ActionStack(),
+        fixedGrid: createFixedGrid(),
+        peerSchedules: null
+      };
+
+      let loaded = false;
+      if (!forceDefault) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const d = JSON.parse(raw);
+            app.grade = d.grade || 4;
+            app.hasGE = !!d.hasGE;
+            app.rank = d.rank || 1;
+            app.maxCredits = d.maxCredits || 25;
+            if (d.fixedGrid) app.fixedGrid = d.fixedGrid;
+            app.courses = d.courses.map(item => {
+              const c = new Course(item.code, item.name, item.campus, item.category, item.credits, item.day, item.periods, item.enrolledCount, item.capacity);
+              if (item.waitlist) {
+                for (let j = 0; j < item.waitlist.length; j++) {
+                  c.waitlist.enqueue(item.waitlist[j].id, item.waitlist[j].name);
+                }
+              }
+              return c;
+            });
+            rebuildStructures(app.courses);
+            if (d.enrolledCodes) {
+              for (let i = 0; i < d.enrolledCodes.length; i++) {
+                const found = app.db.search(d.enrolledCodes[i]);
+                if (found) app.enrolled.insertTail(found);
+              }
+            }
+            if (d.peerSchedules && SIM_PEERS.every(peer => Array.isArray(d.peerSchedules[peer.id]))) {
+              app.peerSchedules = d.peerSchedules;
+            }
+            loaded = true;
+          }
+        } catch (e) {
+          loaded = false;
+        }
+      }
+
+      if (!loaded) {
+        app.courses = defaultCourses();
+        rebuildStructures(app.courses);
+      }
+      if (!app.peerSchedules) app.peerSchedules = seedPeerSchedules();
+      saveState();
+
+      document.getElementById("gradeSelect").value = String(app.grade);
+      document.getElementById("geSelect").value = String(app.hasGE);
+      document.getElementById("rankSelect").value = String(app.rank);
+      document.getElementById("maxCreditSelect").value = String(app.maxCredits);
+    }
+
+    let currentView = "catalog";
+    let simulationEnabled = false;
+    let courseFeedback = null;
+    let courseDialogCode = null;
+    let courseDialogTrigger = null;
+    let lastScheduleKey = "";
+    let previousSlots = null;
+    const pendingSlotHighlights = new Set();
+    let scheduleConflict = null;
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    function setScheduleDay(value) {
+      document.getElementById("scheduleDay").value = value;
+      document.getElementById("scheduleGrid").dataset.day = value;
+    }
+
+    const COURSE_PROFILES = {
+      C101: ["從陣列、鏈結串列與堆疊開始，透過程式練習理解樹、雜湊表、排序與搜尋的取捨。", [["程式作業", 30], ["期中考", 25], ["期末考", 35], ["課堂練習", 10]], [9, 16, 11, 5, 2]],
+      C102: ["用矩陣與向量空間描述線性系統，涵蓋線性轉換、特徵值與對角化。", [["作業", 20], ["小考", 15], ["期中考", 30], ["期末考", 35]], [8, 12, 11, 5, 3]],
+      C103: ["透過排程與記憶體實驗理解行程、執行緒、同步與檔案系統。", [["系統實作", 35], ["期中考", 25], ["期末考", 30], ["隨堂小考", 10]], [6, 14, 12, 8, 4]],
+      C104: ["從資料建模、正規化到 SQL 查詢與交易，最後完成一個小型資料庫專案。", [["SQL 實作", 25], ["期中考", 25], ["期末專案", 40], ["課堂練習", 10]], [8, 10, 7, 3, 1]],
+      C105: ["分層理解網路封包、IP 路由、傳輸協定與應用層，並用封包分析練習觀察實際流量。", [["網路實驗", 30], ["期中考", 25], ["期末考", 35], ["課堂練習", 10]], [5, 9, 7, 4, 2]],
+      G201: ["透過個資、演算法與新興科技案例，討論技術設計對不同群體的影響。", [["案例心得", 30], ["分組報告", 35], ["討論參與", 20], ["期末反思", 15]], [7, 10, 5, 2, 1]],
+      G202: ["以生活中的 AI 應用為例，比較訓練資料、生成結果與偏誤，完成一份應用評析。", [["個人練習", 25], ["案例分析", 25], ["期末報告", 35], ["討論參與", 15]], [6, 8, 4, 2, 0]],
+      G203: ["以記憶、情緒、知覺與社會互動為主題，閱讀簡短研究並討論日常行為。", [["閱讀心得", 25], ["期中測驗", 25], ["期末報告", 35], ["討論參與", 15]], [4, 8, 4, 2, 1]],
+      G204: ["觀看片段並練習分析構圖、剪接、聲音與敘事，完成短篇影像分析。", [["觀影筆記", 30], ["片段分析", 30], ["期末報告", 30], ["課堂參與", 10]], [8, 10, 4, 2, 0]],
+      G205: ["從節奏、旋律與配器出發，認識不同音樂類型並練習聆聽記錄。", [["聆聽作業", 30], ["分組分享", 25], ["期末心得", 30], ["課堂參與", 15]], [5, 8, 5, 1, 0]],
+      G206: ["透過地方史料與生活物件討論臺灣的移民、產業與文化變遷。", [["史料閱讀", 25], ["地方個案報告", 35], ["期末心得", 25], ["課堂參與", 15]], [6, 9, 4, 2, 1]],
+      P301: ["練習發球、步伐、基本擊球與雙打站位，搭配分組對打熟悉比賽規則。", [["技術測驗", 40], ["規則與比賽", 25], ["出席與參與", 35]], [10, 14, 7, 3, 1]],
+      A401: ["討論系學會近期活動、工作分配與進度，並安排活動籌備事項。", [], []],
+      A402: ["以小組方式從構想、原型製作到成果分享，體驗跨校區協作。", [], []]
+    };
+
+    function inspectCourse(code, trigger = null) {
+      const c = app.courses.find(course => course.code === code);
+      if (!c) return;
+      courseDialogCode = code;
+      courseDialogTrigger = trigger;
+      renderCourseDetails(c);
+      document.getElementById("courseDialog").showModal();
+      document.getElementById("courseDialogBody").scrollTop = 0;
+    }
+
+    function renderCourseDetails(c) {
+      const profile = Object.hasOwn(COURSE_PROFILES, c.code) && COURSE_PROFILES[c.code];
+      const [summary, assessment, grades] = profile || ["這是自訂項目，尚未填入課程大綱。", [], []];
+      const ev = calcChance(c, app.grade, app.hasGE, app.rank);
+      const enrolled = app.enrolled.search(c.code) !== null;
+      const reserved = c.periods.every(p => app.fixedGrid[c.day][p]);
+      document.getElementById("courseDialogCode").textContent = `${c.code} · ${c.category}`;
+      document.getElementById("courseDialogTitle").textContent = c.name;
+      document.getElementById("courseDialogMeta").textContent = `${c.campus}校區 · ${c.timeLabel()} · ${c.credits} 學分`;
+      const enrolledCount = c.enrolledCount;
+      const seatsLeft = Math.max(0, c.capacity - enrolledCount);
+      const total = grades.reduce((sum, count) => sum + count, 0);
+      const high = grades.length ? grades[0] + grades[1] : 0;
+      const scale = Math.max(1, ...grades);
+      const labels = ["90–100 分", "80–89 分", "70–79 分", "60–69 分", "未滿 60 分"];
+      const barRows = grades.map((count, index) => `
+        <li class="grade-row ${index <= 1 ? "grade-high" : ""}">
+          <span>${labels[index]}</span><span class="grade-track" aria-hidden="true"><span style="width:${count / scale * 100}%"></span></span>
+          <strong>${count} 人</strong>
+        </li>`).join("");
+      const weights = assessment.map(([name, percent]) => `<li><span>${name}</span><strong>${percent}%</strong></li>`).join("");
+      document.getElementById("courseDialogContent").innerHTML = `
+        <div class="detail-stats">
+          <div><span>可選總人數</span><strong id="detailCapacity">${c.capacity} 人</strong></div>
+          <div><span>目前已加選</span><strong id="detailEnrolled">${enrolledCount} 人</strong></div>
+          <div><span>剩餘名額</span><strong>${seatsLeft} 人</strong></div>
+          <div><span>候補</span><strong>${c.waitlist.size} 人</strong></div>
+        </div>
+        <section class="detail-section">
+          <h3>課程內容</h3><p>${summary}</p>
+        </section>
+        <section class="detail-section">
+          <h3>成績占比</h3>
+          ${weights ? `<ul class="assessment-list">${weights}</ul>` : '<p>目前沒有成績評量資料。</p>'}
+        </section>
+        <section class="detail-section">
+          <h3>歷年成績分布</h3>
+          ${barRows ? `<p class="grade-summary" id="gradeSummary"><strong>80 分以上 ${high} 人</strong><span>共 ${total} 人 · ${Math.round(high / total * 100)}%</span></p><ul class="grade-list" aria-label="各分數區間人數">${barRows}</ul>` : '<p>目前沒有歷年成績資料。</p>'}
+        </section>
+        <section class="detail-section">
+          <h3>選上機率估算</h3>
+          <p><span class="stars" aria-hidden="true">${ev.stars}</span> <strong>${ev.chance}%</strong> · 大${["", "一", "二", "三", "四"][app.grade]} · ${app.hasGE ? "已修過" : "未修過"}博雅通識 · 第 ${app.rank} 志願</p>
+          <p class="detail-note">年級與修課基準 ${ev.base}，志願 ${signed(ev.rankBonus)}，名額／候補 ${signed(ev.seatAdjustment)}。百分比為作業估算。</p>
+        </section>`;
+      const action = document.getElementById("courseDialogDrop");
+      action.className = enrolled ? "btn-err" : c.isFull() ? "btn-warn" : "";
+      action.dataset.operation = enrolled ? "drop" : c.isFull() ? "wait" : "enroll";
+      action.textContent = enrolled ? "退選這門課程／活動" : c.waitlist.hasId("YOU") ? "候補中" : c.isFull() ? "加入候補" : "加選";
+      action.disabled = !enrolled && c.waitlist.hasId("YOU");
+      const reserve = document.getElementById("courseDialogReserve");
+      reserve.hidden = enrolled;
+      reserve.textContent = reserved ? "解除此時段的保留" : "保留此上課時段";
+    }
+
+    function signed(value) {
+      return (value >= 0 ? "+" : "−") + Math.abs(value);
+    }
+
+    function reserveCourseTime(c) {
+      const unlock = c.periods.every(period => app.fixedGrid[c.day][period]);
+      if (!unlock && !canReserve(c.day, c.periods)) return;
+      for (const period of c.periods) app.fixedGrid[c.day][period] = !unlock;
+      saveState();
+      notify(`${unlock ? "已解除" : "已保留"} ${c.timeLabel()}`, "ok");
+      renderAll();
+    }
+
+    function canReserve(day, periods) {
+      const occupied = app.enrolled.toArray().find(c => c.day === day && c.periods.some(period => periods.includes(period)));
+      if (!occupied) return true;
+      notify(`無法保留：與已選 ${occupied.name}（${occupied.timeLabel()}）重疊`, "err");
+      return false;
+    }
+
+    function toggleSimulation() {
+      simulationEnabled = !simulationEnabled;
+      document.getElementById("simulationToggle").setAttribute("aria-pressed", String(simulationEnabled));
+      document.getElementById("rushButton").hidden = !simulationEnabled;
+      renderAll();
+    }
+
+    function showCourseFeedback(code, text, type, target = null) {
+      if (currentView !== "catalog" && currentView !== "freeslot") {
+        notify(text, type);
+        return;
+      }
+      document.getElementById("toastBar").hidden = true;
+      courseFeedback = { view: currentView, code, text, type, target };
+      const existing = document.querySelector(".feedback-cell");
+      if (existing) existing.remove();
+      renderCourseFeedback();
+      const feedback = document.querySelector(".feedback-cell .context-feedback") ||
+        document.getElementById(currentView === "catalog" ? "catalogFeedback" : "freeFeedback");
+      feedback.focus({ preventScroll: type !== "err" });
+    }
+
+    function renderCourseFeedback() {
+      for (const id of ["catalogFeedback", "freeFeedback"]) document.getElementById(id).hidden = true;
+      if (!courseFeedback || courseFeedback.view !== currentView) return;
+      const { code, text, type, target } = courseFeedback;
+      let box = document.getElementById(currentView === "catalog" ? "catalogFeedback" : "freeFeedback");
+      const row = currentView === "catalog" &&
+        Array.from(document.querySelectorAll(".course-row")).find(item => item.dataset.code === code);
+      if (row) {
+        const feedbackRow = row.parentElement.insertRow(row.sectionRowIndex + 1);
+        feedbackRow.className = "feedback-cell";
+        const cell = feedbackRow.insertCell();
+        cell.colSpan = 7;
+        box = cell.appendChild(document.createElement("div"));
+        box.setAttribute("role", "status");
+        box.tabIndex = -1;
+      }
+      box.hidden = false;
+      box.className = "context-feedback " + type;
+      box.textContent = text;
+      if (!target) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn-light btn-sm";
+      button.textContent = "查看週課表";
+      button.addEventListener("click", () => {
+        if (target.day) setScheduleDay(String(target.day));
+        scheduleConflict = target.conflict ? target : null;
+        switchView("timetable");
+        const table = document.getElementById("scheduleGrid");
+        const code = target.code;
+        const slot = Array.from(table.querySelectorAll(".active-course")).find(cell => cell.dataset.code === code) ||
+          (target.periods && table.querySelector('[data-weekday="' + target.day + '"][data-period="' + target.periods[0] + '"]'));
+        if (slot) slot.querySelector("button").focus({ preventScroll: true });
+        table.scrollIntoView({ block: "nearest" });
+      });
+      box.appendChild(button);
+    }
+
+    function switchView(name) {
+      currentView = name;
+      if (name !== "timetable") scheduleConflict = null;
+      const tabs = document.querySelectorAll(".nav-tab");
+      for (let i = 0; i < tabs.length; i++) {
+        const active = tabs[i].dataset.view === name;
+        tabs[i].classList.toggle("active", active);
+        if (active) tabs[i].setAttribute("aria-current", "page");
+        else tabs[i].removeAttribute("aria-current");
+      }
+      const views = document.querySelectorAll(".view-section");
+      for (let i = 0; i < views.length; i++) {
+        views[i].classList.toggle("active", views[i].id === "view-" + name);
+      }
+      renderAll();
+    }
+
+    function notify(text, type = "") {
+      const bar = document.getElementById("toastBar");
+      courseFeedback = null;
+      document.querySelector(".feedback-cell")?.remove();
+      renderCourseFeedback();
+      document.getElementById("toastText").textContent = text;
+      bar.hidden = false;
+      bar.className = "toast-bar" + (type ? " " + type : "");
+    }
+
+    function updateProfile() {
+      app.grade = parseInt(document.getElementById("gradeSelect").value, 10);
+      app.hasGE = document.getElementById("geSelect").value === "true";
+      app.rank = parseInt(document.getElementById("rankSelect").value, 10);
+      app.maxCredits = parseInt(document.getElementById("maxCreditSelect").value, 10);
+      saveState();
+      renderAll();
+    }
+
+    function toggleCreateDrawer(force) {
+      const drawer = document.getElementById("createDrawer");
+      const open = typeof force === "boolean" ? drawer.classList.toggle("open", force) : drawer.classList.toggle("open");
+      document.getElementById("createToggle").setAttribute("aria-expanded", String(open));
+      if (open) document.getElementById("newCode").focus();
+    }
+
+    function createCustomItem() {
+      const code = document.getElementById("newCode").value.trim().toUpperCase();
+      const name = document.getElementById("newName").value.trim();
+      const campus = document.getElementById("newCampus").value;
+      const category = document.getElementById("newCategory").value;
+      const credits = parseInt(document.getElementById("newCredits").value, 10) || 0;
+      const day = parseInt(document.getElementById("newDay").value, 10);
+      const sP = parseInt(document.getElementById("newStartP").value, 10);
+      const eP = parseInt(document.getElementById("newEndP").value, 10);
+      const cap = parseInt(document.getElementById("newCap").value, 10) || 30;
+
+      if (!code || !name) { notify("請填寫代碼與名稱", "err"); return; }
+      if (app.db.search(code) !== null) { notify(`代碼 [${code}] 已存在`, "err"); return; }
+      if (sP < 1 || eP > 10 || sP > eP) { notify("節次範圍無效（1～10 節）", "err"); return; }
+
+      const periods = [];
+      for (let p = sP; p <= eP; p++) periods.push(p);
+
+      const item = new Course(code, name, campus, category, credits, day, periods, 0, cap);
+      app.courses.push(item);
+      rebuildStructures(app.courses);
+      saveState();
+
+      document.getElementById("newCode").value = "";
+      document.getElementById("newName").value = "";
+      toggleCreateDrawer(false);
+      notify(`已新增 [${code}] ${name}（${campus}校區・${item.timeLabel()}）`, "ok");
+      renderAll();
+    }
+
+    function quickHashQuery() {
+      const code = document.getElementById("quickCode").value.trim().toUpperCase();
+      const c = app.db.search(code);
+      if (!c) {
+        notify(`查無代碼「${code}」（Hash 比對 ${app.db.lastProbes} 次）`, "err");
+        return;
+      }
+      const nb = app.graph.getNeighbors(code).map(x => `${x.course.code}(${x.reason})`);
+      const ev = calcChance(c, app.grade, app.hasGE, app.rank);
+      notify(`[${c.code}] ${c.name}｜${c.campus}｜${c.timeLabel()}｜機率 ${ev.chance}% ${ev.stars}｜衝突邊：${nb.length ? nb.join(", ") : "無"}`, "ok");
+      renderAll();
+    }
+
+    function quickEnroll() {
+      const code = document.getElementById("quickCode").value.trim().toUpperCase();
+      if (code) handleEnroll(code);
+    }
+
+    function handleEnroll(code) {
+      const c = app.db.search(code);
+      if (!c) { showCourseFeedback(code, `查無代碼：${code}`, "err"); return false; }
+      if (app.enrolled.search(code) !== null) { showCourseFeedback(code, `[${code}] ${c.name} 已在課表中`, "warn", c); return false; }
+
+      if (app.enrolled.totalCredits() + c.credits > app.maxCredits) {
+        showCourseFeedback(code, `加選 ${c.name} 後將達 ${app.enrolled.totalCredits() + c.credits} 學分（上限 ${app.maxCredits} 學分）`, "err");
+        return false;
+      }
+
+      if (overlapsFixed(c, app.fixedGrid)) {
+        const safe = app.graph.recommendSafe(app.enrolled.toArray().map(x => x.code), app.fixedGrid).map(x => x.code);
+        const periods = c.periods.filter(period => app.fixedGrid[c.day][period]);
+        const suggestion = safe.length ? "｜可查看 " + safe.slice(0, 5).join("、") : "";
+        showCourseFeedback(code, `與個人保留時段重疊 · ${DAYS[c.day]}第 ${periods.join("、")} 節${suggestion}`, "err", { day: c.day, periods, conflict: true });
+        return false;
+      }
+
+      const conf = app.enrolled.findConflict(c);
+      if (conf !== null) {
+        const safe = app.graph.recommendSafe(app.enrolled.toArray().map(x => x.code), app.fixedGrid).map(x => x.code);
+        const suggestion = safe.length ? "｜可查看 " + safe.slice(0, 5).join("、") : "";
+        const { code: conflictCode, day, periods } = conf.course;
+        showCourseFeedback(code, `${conf.reason} · 與 ${conf.course.name}（${conflictCode}，${conf.course.timeLabel()}）衝突${suggestion}`, "err", { code: conflictCode, day, periods, conflict: true });
+        return false;
+      }
+
+      if (c.isFull()) {
+        showCourseFeedback(code, `名額已滿 · ${c.name}（${c.enrolledCount}/${c.capacity}），可以加入候補`, "warn");
+        return false;
+      }
+
+      app.enrolled.insertTail(c);
+      c.waitlist.remove("YOU");
+      c.enrolledCount++;
+      app.undoStack.push("ENROLL", c);
+      saveState();
+      renderAll();
+      showCourseFeedback(code, `已加選 ${c.name} · ${c.timeLabel()} · 共 ${app.enrolled.totalCredits()} 學分`, "ok", c);
+      return true;
+    }
+
+    function handleDrop(code) {
+      const removed = app.enrolled.delete(code);
+      if (!removed) return;
+      removed.enrolledCount = Math.max(0, removed.enrolledCount - 1);
+      app.undoStack.push("DROP", removed);
+
+      const msg = `已退選 [${code}] ${removed.name}${promoteWaitlist(removed)}`;
+
+      saveState();
+      renderAll();
+      showCourseFeedback(code, msg, "warn");
+    }
+
+    function joinWaitlist(code) {
+      const c = app.db.search(code);
+      if (!c || app.enrolled.search(code)) return;
+      const pos = c.waitlist.enqueue("YOU", "本人");
+      if (pos !== -1) saveState();
+      renderAll();
+      showCourseFeedback(code, pos === -1 ? `已在 [${code}] 候補隊伍中` : `已加入 [${code}] ${c.name} 候補第 ${pos} 位`, pos === -1 ? "warn" : "ok");
+    }
+
+    const SIM_PEERS = [
+      { id: "peer-lin", name: "林同學", initial: ["C101", "G201"] },
+      { id: "peer-chen", name: "陳同學", initial: ["C104", "G203"] },
+      { id: "peer-wang", name: "王同學", initial: ["C103", "G204"] }
+    ];
+
+    function seedPeerSchedules() {
+      const assignments = {};
+      const counted = new Map();
+      for (const peer of SIM_PEERS) {
+        assignments[peer.id] = peer.initial.filter(code => {
+          const course = app.courses.find(c => c.code === code);
+          const used = (counted.get(code) || 0) + (app.enrolled.search(code) ? 1 : 0);
+          if (!course || used >= course.enrolledCount) return false;
+          counted.set(code, (counted.get(code) || 0) + 1);
+          return true;
+        });
+      }
+      return assignments;
+    }
+
+    function selectedPeer() {
+      const id = document.getElementById("simPeer").value;
+      return SIM_PEERS.find(peer => peer.id === id) || SIM_PEERS[0];
+    }
+
+    function renderSimulation() {
+      const box = document.getElementById("simulationPanel");
+      box.hidden = !simulationEnabled;
+      if (!simulationEnabled) return;
+      const peer = selectedPeer();
+      const items = app.peerSchedules[peer.id].map(code => app.courses.find(c => c.code === code));
+      document.getElementById("simSchedule").textContent = items.length
+        ? items.map(c => `${c.name}（${c.timeLabel()}）`).join("、") : "目前沒有已選課程。";
+    }
+
+    function peerConflict(peer, course) {
+      return app.graph.getNeighbors(course.code).find(edge => app.peerSchedules[peer.id].includes(edge.course.code));
+    }
+
+    function tryPeerEnroll(peer, course) {
+      const schedule = app.peerSchedules[peer.id];
+      if (schedule.includes(course.code)) return [false, `${peer.name}已選修 ${course.name}`];
+      const conflict = peerConflict(peer, course);
+      if (conflict) return [false, `${peer.name}的 ${conflict.course.name}（${conflict.course.code}）與 ${course.name} 發生${conflict.reason}，已攔截加選。`];
+      if (course.waitlist.hasId(peer.id)) return [false, `${peer.name}已在 ${course.name} 的候補隊伍中`];
+      if (course.isFull()) {
+        const position = course.waitlist.enqueue(peer.id, peer.name);
+        return [true, `${course.name} 額滿，${peer.name}排入候補第 ${position} 位。`];
+      }
+      schedule.push(course.code);
+      course.enrolledCount++;
+      return [true, `${peer.name}已加選 ${course.name}，目前 ${course.enrolledCount}／${course.capacity} 人。`];
+    }
+
+    function promoteWaitlist(course) {
+      if (course.isFull()) return "";
+      const queue = course.waitlist;
+      const pending = queue.size;
+      for (let i = 0; i < pending && !course.isFull(); i++) {
+        const entry = queue.dequeue();
+        const peer = SIM_PEERS.find(item => item.id === entry.id);
+        if (entry.id === "YOU") {
+          if (app.enrolled.search(course.code)) continue;
+          const conflict = app.enrolled.findConflict(course) || overlapsFixed(course, app.fixedGrid);
+          if (conflict || app.enrolled.totalCredits() + course.credits > app.maxCredits) {
+            queue.enqueue(entry.id, entry.name);
+            continue;
+          }
+          app.enrolled.insertTail(course);
+          app.undoStack.push("ENROLL", course);
+        } else if (peer) {
+          const schedule = app.peerSchedules[peer.id];
+          if (schedule.includes(course.code)) continue;
+          if (peerConflict(peer, course)) {
+            queue.enqueue(entry.id, entry.name);
+            continue;
+          }
+          schedule.push(course.code);
+        }
+        course.enrolledCount++;
+        return `｜${entry.name}已由候補遞補`;
+      }
+      return queue.size ? "｜候補者因衝堂或學分限制而順延" : "";
+    }
+
+    function simOtherEnroll(code) {
+      const course = app.db.search(code);
+      if (!course) return;
+      const [changed, message] = tryPeerEnroll(selectedPeer(), course);
+      if (changed) saveState();
+      renderAll();
+      showCourseFeedback(code, message, changed ? "ok" : "warn");
+    }
+
+    function simOtherDrop(code) {
+      const course = app.db.search(code);
+      if (!course) return;
+      const peer = selectedPeer();
+      const schedule = app.peerSchedules[peer.id];
+      const index = schedule.indexOf(code);
+      if (index === -1) {
+        if (!course.waitlist.remove(peer.id)) {
+          showCourseFeedback(code, `${peer.name}未加選這門課程。`, "warn");
+          return;
+        }
+        saveState();
+        renderAll();
+        showCourseFeedback(code, `${peer.name}已取消 ${course.name} 的候補。`, "ok");
+        return;
+      }
+      schedule.splice(index, 1);
+      course.enrolledCount--;
+      const promotion = promoteWaitlist(course);
+      saveState();
+      renderAll();
+      showCourseFeedback(code, `${peer.name}已退選 ${course.name}，目前 ${course.enrolledCount}／${course.capacity} 人${promotion}`, "ok");
+    }
+
+    function simulateCampusRush() {
+      const targets = ["G201", "G202", "G204", "C102", "C104", "P301"];
+      const updates = [];
+      let blocked = 0;
+      for (const peer of SIM_PEERS) {
+        const offset = Math.floor(Math.random() * targets.length);
+        for (let i = 0; i < 2; i++) {
+          const course = app.db.search(targets[(offset + i) % targets.length]);
+          if (!course) continue;
+          const [changed, message] = tryPeerEnroll(peer, course);
+          if (changed) updates.push(message);
+          else blocked++;
+        }
+      }
+      saveState();
+      notify(`已模擬選課潮：${updates.length} 筆人數或候補變動，${blocked} 筆因衝堂或重複而攔截。 ${updates.join(" ")}`, "ok");
+      renderAll();
+    }
+
+    function handleUndo() {
+      const rec = app.undoStack.pop();
+      if (!rec) { notify("無可復原的操作", "warn"); return; }
+      if (rec.type === "ENROLL") {
+        app.enrolled.delete(rec.course.code);
+        rec.course.enrolledCount = Math.max(0, rec.course.enrolledCount - 1);
+        notify(`已復原加選 [${rec.course.code}] ${rec.course.name}`, "ok");
+      } else {
+        if (rec.course.isFull()) notify(`無法復原 [${rec.course.code}]，名額已滿`, "err");
+        else if (app.enrolled.findConflict(rec.course) || overlapsFixed(rec.course, app.fixedGrid) || app.enrolled.totalCredits() + rec.course.credits > app.maxCredits) {
+          notify(`無法復原 [${rec.course.code}]，與目前課表、保留時段或學分上限衝突`, "err");
+        } else {
+          app.enrolled.insertTail(rec.course);
+          rec.course.enrolledCount++;
+          notify(`已復原退選 [${rec.course.code}] ${rec.course.name}`, "ok");
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleSlotLock(day, period) {
+      const list = app.enrolled.toArray();
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].day === day && list[i].periods.indexOf(period) !== -1) {
+          notify(`${DAYS[day]}第${period}節已有 [${list[i].code}]，請先退選再鎖定`, "warn");
+          return;
+        }
+      }
+      app.fixedGrid[day][period] = !app.fixedGrid[day][period];
+      saveState();
+      notify(app.fixedGrid[day][period] ? `已鎖定 ${DAYS[day]}第${period}節 為個人保留時段` : `已解除 ${DAYS[day]}第${period}節 保留鎖定`, "warn");
+      renderAll();
+    }
+
+    function lockRange() {
+      const d = parseInt(document.getElementById("lockDay").value, 10);
+      const s = parseInt(document.getElementById("lockStart").value, 10);
+      const e = parseInt(document.getElementById("lockEnd").value, 10);
+      if (!Number.isInteger(s) || !Number.isInteger(e) || s > e || s < 1 || e > 10) { notify("節次範圍無效", "err"); return; }
+      const periods = Array.from({ length: e - s + 1 }, (_, i) => s + i);
+      if (!canReserve(d, periods)) return;
+      for (const period of periods) app.fixedGrid[d][period] = true;
+      saveState();
+      notify(`已鎖定 ${DAYS[d]} 第${s}～${e}節 為個人保留時段`, "warn");
+      renderAll();
+    }
+
+    function searchFreeSlots() {
+      const d = parseInt(document.getElementById("bstDay").value, 10);
+      const s = parseInt(document.getElementById("bstStart").value, 10);
+      const e = parseInt(document.getElementById("bstEnd").value, 10);
+      const container = document.getElementById("bstCards");
+      const summary = document.getElementById("freeSummary");
+      const meta = document.getElementById("bstMeta");
+      if (!Number.isInteger(s) || !Number.isInteger(e) || s < 1 || e > 10 || s > e) {
+        summary.textContent = "請輸入 1 至 10 的有效節次範圍。";
+        meta.textContent = "尚未執行搜尋。";
+        container.replaceChildren();
+        return;
+      }
+      const { found, visited } = app.bst.query(d, s, e, app.enrolled, app.fixedGrid);
+      summary.textContent = `${DAYS[d]}第 ${s}${s === e ? "" : "～" + e} 節 · ${found.length} 個無衝堂項目`;
+      meta.textContent = `BST 走訪 ${visited} 個節點，並檢查跨校區趕課衝突。`;
+      if (!found.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.85rem; padding:12px 0;">此時段無符合且不衝堂的可選項目。</div>`;
+        return;
+      }
+      container.innerHTML = found.map(c => {
+        const ev = calcChance(c, app.grade, app.hasGE, app.rank);
+        return `
+          <div class="rec-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="code-id">${escapeHtml(c.code)}（${c.campus}）</span>
+                <span class="seat-tag ${c.isFull() ? "full" : ""}">${c.enrolledCount}/${c.capacity}</span>
+              </div>
+              <button class="course-link course-name" data-action="inspect" data-code="${escapeHtml(c.code)}">${escapeHtml(c.name)}</button>
+              <div style="font-size:0.78rem; color:var(--ink-2);">${c.timeLabel()}</div>
+              <div style="margin-top:4px;"><span class="stars">${ev.stars}</span> <small>${ev.chance}%</small></div>
+            </div>
+            <button class="btn-sm" data-action="${c.isFull() ? "wait" : "enroll"}" data-code="${escapeHtml(c.code)}" ${c.waitlist.hasId("YOU") ? "disabled" : ""}>${c.waitlist.hasId("YOU") ? "候補中" : c.isFull() ? "加入候補" : "立即加選"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleHashDegrade() {
+      degradedHash = !degradedHash;
+      rebuildStructures(app.courses);
+      document.getElementById("degradeBtn").textContent = degradedHash ? "恢復正常擴容 Hash" : "切換 Hash 碰撞退化";
+      notify(degradedHash ? "已鎖死桶數為 4 桶（模擬碰撞鏈過長拖慢查詢）" : "已恢復 16 桶動態擴容模式", degradedHash ? "warn" : "ok");
+      renderAll();
+    }
+
+    function binaryCourseSearch(sorted, code) {
+      let low = 0, high = sorted.length - 1;
+      while (low <= high) {
+        const mid = (low + high) >>> 1;
+        if (sorted[mid].code === code) return sorted[mid];
+        if (sorted[mid].code < code) low = mid + 1;
+        else high = mid - 1;
+      }
+      return null;
+    }
+
+    function runBenchmark(n) {
+      const mock = Array.from({ length: n }, (_, i) => {
+        const period = i % 8 + 1;
+        return new Course("M" + String(i).padStart(5, "0"), "課_" + i, "建工", "選修", 3, i % 5 + 1, [period, period + 1], 30, 40);
+      });
+      const data = Array.from({ length: n }, (_, i) => mock[i * 997 % n]);
+      const codes = data.map(c => c.code);
+      const result = document.getElementById("benchResult");
+      const comparison = [
+        { label: "正常擴容 Hash", make: () => new CourseHashTable(16, true) },
+        { label: "固定 4 桶 Hash", make: () => new CourseHashTable(4, false), cls: "degraded" },
+        { label: "合併排序＋二分搜尋", make: null }
+      ];
+      const measurements = comparison.map(({ label, make, cls = "" }) => {
+        const times = [];
+        let maxChain = null;
+        let probes = null;
+        for (let trial = 0; trial < 3; trial++) {
+          let hits = 0;
+          const start = performance.now();
+          if (make) {
+            const index = make();
+            let comparisons = 0;
+            for (const course of data) index.insert(course);
+            for (const code of codes) {
+              if (index.search(code) !== null) hits++;
+              comparisons += index.lastProbes;
+            }
+            times.push(performance.now() - start);
+            maxChain = index.maxChain();
+            probes = comparisons / codes.length;
+          } else {
+            const sorted = mergeSortCourses(data, "code");
+            for (const code of codes) if (binaryCourseSearch(sorted, code) !== null) hits++;
+            times.push(performance.now() - start);
+          }
+          if (hits !== codes.length) throw new Error("效能測試查詢結果不完整");
+        }
+        const time = times[0] + times[1] + times[2] - Math.min(...times) - Math.max(...times);
+        return { label, cls, time, maxChain, probes };
+      });
+      const [good, fixed, sorted] = measurements;
+      const peak = Math.max(.01, ...measurements.map(entry => entry.time));
+      const outcome = sorted.time < fixed.time ? "本次合併排序＋二分搜尋快於碰撞退化組。"
+        : "本次碰撞退化組與排序組的相對耗時，以圖上的實測數值為準。";
+      const bst = new CourseScheduleBST();
+      for (const course of data) bst.insert(course);
+      const start = performance.now();
+      const grid = createFixedGrid();
+      for (let q = 0; q < 100; q++) bst.query(3, 5, 8, null, grid);
+      const bstTime = (performance.now() - start).toFixed(2);
+      const rows = measurements.map(({ label, cls, time, maxChain, probes }) => `
+        <div class="bench-row ${cls}"><span>${label}</span><strong>${time.toFixed(2)} ms</strong>
+          <div class="bench-track" aria-hidden="true"><span style="width:${time / peak * 100}%"></span></div>
+          ${maxChain === null ? "" : `<small>最大碰撞鏈 ${maxChain} · 平均查找 ${probes.toFixed(1)} 次比較</small>`}
+        </div>`).join("");
+      const ratio = good.time > 0 ? `固定 4 桶／正常擴容耗時 ${ (fixed.time / good.time).toFixed(1) } 倍。` : "正常組耗時低於計時精度。";
+      result.innerHTML = `
+        <h3>${n.toLocaleString("zh-TW")} 筆建索引＋查詢比較</h3>
+        <p>同一批課程與查詢代碼，量測建立索引並逐筆查找的總耗時，取三次中位數。</p>
+        ${rows}
+        <div class="bench-extra"><p>${outcome}${ratio}</p><div>BST 100 次區間搜尋（另測） · <strong>${bstTime} ms</strong></div></div>`;
+    }
+
+    function exportScheduleCSV() {
+      const sorted = mergeSortCourses(app.enrolled.toArray(), "time", app.grade, app.hasGE, app.rank);
+      if (!sorted.length) {
+        notify("目前課表為空，無可匯出的資料", "warn");
+        return;
+      }
+      let csv = "\uFEFF代碼,名稱,校區,類別,學分,上課時段\n";
+      for (let i = 0; i < sorted.length; i++) {
+        const c = sorted[i];
+        csv += `${c.code},"${c.name}",${c.campus},${c.category},${c.credits},"${c.timeLabel()}"\n`;
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "NKUST_個人課表.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      notify("已匯出 NKUST_個人課表.csv", "ok");
+    }
+
+    function renderAll() {
+      renderCredits();
+      document.getElementById("navUndo").textContent = app.undoStack.size;
+      renderSimulation();
+
+      // 1. 選課與活動大廳（含多條件篩選）
+      const fCampus = document.getElementById("filterCampus").value;
+      const fCat = document.getElementById("filterCategory").value;
+      const fDay = document.getElementById("filterDay").value;
+      const fKw = document.getElementById("filterKeyword").value.trim().toUpperCase();
+
+      const filtered = [];
+      for (let i = 0; i < app.courses.length; i++) {
+        const c = app.courses[i];
+        if (fCampus && c.campus !== fCampus) continue;
+        if (fCat && c.category !== fCat) continue;
+        if (fDay && String(c.day) !== fDay) continue;
+        if (fKw && c.code.toUpperCase().indexOf(fKw) === -1 && c.name.toUpperCase().indexOf(fKw) === -1) continue;
+        filtered.push(c);
+      }
+
+      const sortedCat = mergeSortCourses(filtered, "code", app.grade, app.hasGE, app.rank);
+      document.getElementById("catalogCount").textContent = `顯示 ${sortedCat.length}／${app.courses.length} 個項目`;
+      document.getElementById("catalogBody").innerHTML = sortedCat.length
+        ? sortedCat.map(c => {
+            const ev = calcChance(c, app.grade, app.hasGE, app.rank);
+            const isEn = app.enrolled.search(c.code) !== null;
+            const isWl = c.waitlist.hasId("YOU");
+            const code = escapeHtml(c.code);
+            const fill = Math.min(100, c.enrolledCount / c.capacity * 100);
+            const seatsLeft = Math.max(0, c.capacity - c.enrolledCount);
+            let btn = `<button class="btn-sm" data-action="enroll" data-code="${code}">加選</button>`;
+            if (isEn) btn = `<span class="course-state">已加選</span><button class="btn-quiet btn-sm" data-action="drop" data-code="${code}">退選</button>`;
+            else if (isWl) btn = '<span class="pill">候補中</span>';
+            else if (c.isFull()) btn = `<button class="btn-warn btn-sm" data-action="wait" data-code="${code}">加入候補</button>`;
+            const peer = simulationEnabled && selectedPeer();
+            const simState = !peer ? "" : app.peerSchedules[peer.id].includes(c.code) ? "此同學已選" : c.waitlist.hasId(peer.id) ? "此同學候補中" : "";
+            const sim = simulationEnabled ? `
+              <small class="sim-status">${simState}</small>
+              <span class="sim-actions">
+                <button class="btn-light btn-sm" data-action="sim-add" data-code="${code}" aria-label="模擬其他人加選">＋加選</button>
+                <button class="btn-light btn-sm" data-action="sim-drop" data-code="${code}" aria-label="模擬其他人退選或取消候補">${peer && c.waitlist.hasId(peer.id) ? "取消候補" : "－退選"}</button>
+              </span>` : "";
+            const pillCls = c.category === "博雅通識" ? "ge" : (c.category === "社團活動" ? "act" : "");
+            return `
+              <tr class="course-row" data-code="${code}">
+                <td><span class="code-id">${code}</span></td>
+                <td><button class="course-link course-name" data-action="inspect" data-code="${code}">${escapeHtml(c.name)}</button></td>
+                <td>${c.campus}・<span class="pill ${pillCls}">${c.category}</span> ${c.credits}學分</td>
+                <td>${c.timeLabel()}</td>
+                <td>
+                  <span class="seat-tag ${c.isFull() ? "full" : ""}">${c.isFull() ? "額滿" : "剩 " + seatsLeft + " 名"}</span>
+                  <small class="seat-count">已選 ${c.enrolledCount} 人／上限 ${c.capacity} 人${c.waitlist.size ? " · 候補 " + c.waitlist.size : ""}</small>
+                  <span class="seat-meter ${c.isFull() ? "full" : ""}" aria-hidden="true"><span style="width:${fill}%"></span></span>
+                  ${sim}
+                </td>
+                <td><span class="stars">${ev.stars}</span> <strong>${ev.chance}%</strong></td>
+                <td>${btn}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">無符合篩選條件的項目</td></tr>`;
+
+      // 2. 週課表
+      const enArr = app.enrolled.toArray();
+      renderSchedule(enArr);
+
+      document.getElementById("llVisual").innerHTML = enArr.length
+        ? `<strong>HEAD</strong> → ` + enArr.map(c => `<span class="ll-item">${escapeHtml(c.code)} ${escapeHtml(c.name)}</span>`).join(` → `) + ` → NULL`
+        : `<strong>HEAD</strong> → NULL`;
+
+      const sortMode = document.getElementById("sortSelect").value;
+      const sortedEn = mergeSortCourses(enArr, sortMode, app.grade, app.hasGE, app.rank);
+      document.getElementById("enrolledBody").innerHTML = sortedEn.length
+        ? sortedEn.map(c => `
+            <tr>
+              <td><span class="code-id">${escapeHtml(c.code)}</span></td>
+              <td><button class="course-link" data-action="inspect" data-code="${escapeHtml(c.code)}">${escapeHtml(c.name)}</button></td>
+              <td>${c.campus}</td>
+              <td>${c.credits}</td>
+              <td>${c.timeLabel()}</td>
+              <td><button class="btn-quiet btn-sm" data-action="drop" data-code="${escapeHtml(c.code)}">退選</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">尚未加選任何課程或活動</td></tr>`;
+
+      const wlLines = [];
+      for (let i = 0; i < app.courses.length; i++) {
+        const c = app.courses[i];
+        if (c.waitlist.size > 0) {
+          wlLines.push(`[${c.code}] ${c.name}：${c.waitlist.toArray().map(x => x.name).join(" → ")}`);
+        }
+      }
+      document.getElementById("waitlistBox").textContent = wlLines.length ? wlLines.join(" ｜ ") : "目前無候補排隊。";
+
+      // 4. Hash KPI
+      document.getElementById("kpiCap").textContent = `${app.db.capacity} / ${app.db.rehashCount}`;
+      document.getElementById("kpiLoad").textContent = (app.db.size / app.db.capacity).toFixed(2);
+      document.getElementById("kpiChain").textContent = app.db.maxChain();
+      document.getElementById("kpiProbe").textContent = app.db.lastProbes;
+      if (currentView === "freeslot") searchFreeSlots();
+      renderCourseFeedback();
+    }
+
+
+    function renderCredits() {
+      const credits = app.enrolled.totalCredits();
+      const limit = app.maxCredits;
+      const progress = document.getElementById("creditProgress");
+      document.getElementById("navSummary").textContent = `${app.enrolled.count} 門 · ${credits}／${limit} 學分`;
+      document.getElementById("creditTotal").textContent = `${credits}／${limit}`;
+      progress.setAttribute("aria-valuemax", String(limit));
+      progress.setAttribute("aria-valuenow", String(Math.min(credits, limit)));
+      progress.setAttribute("aria-valuetext", `已選 ${credits} 學分，上限 ${limit} 學分`);
+      document.getElementById("creditFill").style.transform = `scaleX(${Math.min(credits / limit, 1)})`;
+    }
+
+    function renderSchedule(enrolled) {
+      const slots = new Map();
+      for (const course of enrolled) {
+        for (const period of course.periods) slots.set(course.day + ":" + period, course);
+      }
+      const snapshot = new Map();
+      let rows = "";
+      for (let period = 1; period <= 10; period++) {
+        rows += `<tr><td class="p-col">第${period}節</td>`;
+        for (let day = 1; day <= 5; day++) {
+          const key = day + ":" + period;
+          const course = slots.get(key);
+          const locked = app.fixedGrid[day][period];
+          const status = course ? "course:" + course.code : locked ? "locked" : "empty";
+          snapshot.set(key, status);
+          if (previousSlots && previousSlots.get(key) !== status) pendingSlotHighlights.add(key);
+          const conflict = scheduleConflict?.day === day && scheduleConflict.periods?.includes(period) ? " conflict-slot" : "";
+          const attrs = `data-weekday="${day}" data-period="${period}"`;
+          if (course) {
+            const activity = course.category === "社團活動" ? " is-activity" : "";
+            const code = escapeHtml(course.code);
+            const name = escapeHtml(course.name);
+            rows += `<td class="slot active-course${activity}${conflict}" ${attrs} data-code="${code}">
+              <button type="button" data-action="inspect" data-code="${code}" aria-label="${DAYS[day]}第${period}節 ${name}，查看詳情">
+                <strong>${code} · ${course.campus}</strong><span>${name}</span>
+              </button></td>`;
+          } else {
+            rows += `<td class="slot ${locked ? "locked-slot" : "empty-slot"}${conflict}" ${attrs}>
+              <button type="button" data-action="lock" data-day="${day}" data-period="${period}"
+                aria-label="${DAYS[day]}第${period}節，${locked ? "解除保留" : "鎖定"}">${locked ? "保留" : "＋"}</button></td>`;
+          }
+        }
+        rows += "</tr>";
+      }
+      previousSlots = snapshot;
+      const body = document.getElementById("timetableBody");
+      const focused = body.contains(document.activeElement) ? document.activeElement.closest(".slot") : null;
+      const focusedDay = focused?.dataset.weekday;
+      const focusedPeriod = focused?.dataset.period;
+      if (rows !== lastScheduleKey) {
+        body.innerHTML = rows;
+        lastScheduleKey = rows;
+        if (focused) body.querySelector(`[data-weekday="${focusedDay}"][data-period="${focusedPeriod}"] button`)?.focus({ preventScroll: true });
+      }
+      if (currentView === "timetable") {
+        for (const key of pendingSlotHighlights) {
+          const [day, period] = key.split(":");
+          const cell = body.querySelector(`[data-weekday="${day}"][data-period="${period}"]`);
+          cell.classList.add("changed-slot");
+          window.setTimeout(() => cell.classList.remove("changed-slot"), 280);
+        }
+        pendingSlotHighlights.clear();
+      }
+    }
+
+    const actions = {
+      enroll: button => handleEnroll(button.dataset.code),
+      drop: button => handleDrop(button.dataset.code),
+      wait: button => joinWaitlist(button.dataset.code),
+      "sim-add": button => simOtherEnroll(button.dataset.code),
+      "sim-drop": button => simOtherDrop(button.dataset.code),
+      inspect: button => inspectCourse(button.dataset.code, button),
+      lock: button => toggleSlotLock(Number(button.dataset.day), Number(button.dataset.period))
+    };
+
+    document.getElementById("courseDialogDrop").addEventListener("click", event => {
+      const code = courseDialogCode;
+      document.getElementById("courseDialog").close();
+      if (code !== null) actions[event.currentTarget.dataset.operation]({ dataset: { code } });
+    });
+    document.getElementById("courseDialogReserve").addEventListener("click", () => {
+      const c = app.courses.find(course => course.code === courseDialogCode);
+      if (!c) return;
+      document.getElementById("courseDialog").close();
+      reserveCourseTime(c);
+    });
+    document.getElementById("courseDialog").addEventListener("close", () => {
+      if (courseDialogTrigger?.isConnected) courseDialogTrigger.focus({ preventScroll: true });
+    });
+
+    document.querySelector("main").addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (button) actions[button.dataset.action]?.(button);
+    });
+
+    function resetSystem() {
+      degradedHash = false;
+      scheduleConflict = null;
+      previousSlots = null;
+      pendingSlotHighlights.clear();
+      document.getElementById("benchResult").textContent = "選擇測試筆數以顯示耗時比較。";
+      document.getElementById("degradeBtn").textContent = "切換 Hash 碰撞退化";
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      initSystem(true);
+      notify("系統已重置為預設狀態");
+      renderAll();
+    }
+
+    drawHarborPrint();
+    initSystem(false);
+    renderAll();
+  </script>
+</body>
+</html>
